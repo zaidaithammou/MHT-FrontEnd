@@ -1,0 +1,13 @@
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Pages deploy hook
+        run: curl -fsS -X POST "${{ secrets.CF_DEPLOY_HOOK_URL }}"
