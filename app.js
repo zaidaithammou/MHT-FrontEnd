@@ -127,7 +127,7 @@ async function showSuggest(q) {
         ? `<img src="${esc(d.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=ph>${ini}</span>'">`
         : `<span class="ph">${ini}</span>`;
       const stores = (d.store_slugs || []).length || d.offer_count || 0;
-      return `<div class="sug" data-i="${i}">${img}<div class="sn"><b>${esc(d.name)}</b><span>${esc(d.brand || "")} · ${stores} store${stores === 1 ? "" : "s"}</span></div><span class="sp">${d.price != null ? Number(d.price).toLocaleString("fr-MA", { maximumFractionDigits: 0 }) : "—"} <small>MAD</small></span></div>`;
+      return `<div class="sug" data-i="${i}">${img}<div class="sn"><b>${esc(d.name)}</b><span>${esc(d.brand || "")} · ${stores} store${stores === 1 ? "" : "s"}</span></div><span class="sp">${d.price != null ? Number(d.price).toLocaleString("fr-MA", { maximumFractionDigits: 0 }) : "\u2014"} <small>MAD</small></span></div>`;
     }).join("");
     suggestBox.hidden = false;
     $$(".sug", suggestBox).forEach((el) =>

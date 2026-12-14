@@ -151,9 +151,9 @@ const F_PRICE = {
   key: "price", label: "Price (MAD)",
   options: [
     { label: "Under 500",        pmax: 500 },
-    { label: "500 – 1,000",      pmin: 500,  pmax: 1000 },
-    { label: "1,000 – 3,000",    pmin: 1000, pmax: 3000 },
-    { label: "3,000 – 6,000",    pmin: 3000, pmax: 6000 },
+    { label: "500 \u2013 1,000",      pmin: 500,  pmax: 1000 },
+    { label: "1,000 \u2013 3,000",    pmin: 1000, pmax: 3000 },
+    { label: "3,000 \u2013 6,000",    pmin: 3000, pmax: 6000 },
     { label: "Over 6,000",       pmin: 6000 },
   ],
 };
@@ -227,7 +227,7 @@ const CATEGORY_FACETS = {
     { key: "res", label: "Resolution", options: [F_SPEC("Full HD", "resolution:fhd|1080p|1920x1080"), F_SPEC("2K / QHD", "resolution:2k|1440p|2560x1440|2560x1600"), F_SPEC("4K / UHD", "resolution:4k|3840")] },
   ],
   laptop: [
-    { key: "size", label: "Screen size", options: [F_SPEC('14"', 'display:14"'), F_SPEC('15–16"', 'display:15"|15.6"|16"'), F_SPEC('17"+', 'display:17"')] },
+    { key: "size", label: "Screen size", options: [F_SPEC('14"', 'display:14"'), F_SPEC('15\u201316"', 'display:15"|15.6"|16"'), F_SPEC('17"+', 'display:17"')] },
     { key: "hz", label: "Refresh rate", options: [F_SPEC("144 Hz", "refresh_rate:144hz"), F_SPEC("165 Hz", "refresh_rate:165hz"), F_SPEC("240 Hz", "refresh_rate:240hz")] },
     { key: "ram", label: "RAM", options: [F_SPEC("8 GB", "ram:8gb"), F_SPEC("16 GB", "ram:16gb"), F_SPEC("32 GB", "ram:32gb"), F_SPEC("64 GB", "ram:64gb")] },
     { key: "st", label: "Storage", options: [F_SPEC("512 GB", "storage:512gb"), F_SPEC("1 TB", "storage:1tb"), F_SPEC("2 TB", "storage:2tb")] },

@@ -1,4 +1,4 @@
-# MHT — Storefront
+# MHT - Storefront
 
 Public frontend for the **Moroccan Hardware Price Tracker**: a live
 price-comparison site for computer hardware in Morocco. Static HTML/CSS/JS
@@ -9,8 +9,8 @@ Live site: <https://mht-7ac.pages.dev>
 
 ## Stack
 
-- Plain HTML/CSS/vanilla JS — no build step
-- Cloudflare Pages Functions (`functions/`) — server-side proxy to the
+- Plain HTML/CSS/vanilla JS - no build step
+- Cloudflare Pages Functions (`functions/`) - server-side proxy to the
   backend API, edge caching for public catalog GETs
 - Talks to the backend only through same-origin `/api/v1/*` calls
 
@@ -20,7 +20,7 @@ Live site: <https://mht-7ac.pages.dev>
 |---|---|
 | `index.html`, `category.html`, `search.html`, `stores.html`, `builder.html` | Storefront pages |
 | `app.js`, `category.js`, `search.js`, `stores.js`, `builder.js`, `common.js`, `nav.js`, `seo.js`, `categories.js`, `cookies.js`, `ads.js` | Page logic |
-| `functions/` | Pages Functions — `/api/*` proxy + allow-list (`_backend.js`) |
+| `functions/` | Pages Functions - `/api/*` proxy + allow-list (`_backend.js`) |
 | `images/` | Brand assets, product/category art, retailer logos |
 | `dev_proxy.py` | Local dev server: statics + `/api` proxy to `localhost:8000` |
 | `.design_ref/` | Design mockups the storefront was built from |

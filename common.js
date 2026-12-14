@@ -9,7 +9,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
 const fmtShort = (n, cur) =>
-  n == null ? "—" : Number(n).toLocaleString("fr-MA", { maximumFractionDigits: 0 }) + " " + (cur || "MAD");
+  n == null ? "\u2014" : Number(n).toLocaleString("fr-MA", { maximumFractionDigits: 0 }) + " " + (cur || "MAD");
 
 /* ---- auth token (saved builds / price watches) ---- */
 const TOKEN_KEY = "mht_token";
@@ -141,7 +141,7 @@ function dealCard(d) {
     <div class="img">${drop}${img}</div>
     <div class="brand">${esc(brandOf(d))}</div>
     <div class="nm" title="${esc(d.name)}">${esc(d.name)}</div>
-    <div class="pr"><b>${d.price != null ? Number(d.price).toLocaleString("fr-MA", {maximumFractionDigits: 0}) : "—"}</b><span class="cur">${esc(d.currency || "MAD")}</span></div>
+    <div class="pr"><b>${d.price != null ? Number(d.price).toLocaleString("fr-MA", {maximumFractionDigits: 0}) : "\u2014"}</b><span class="cur">${esc(d.currency || "MAD")}</span></div>
     <div class="ret"><span class="stores-l" title="${esc(names.join(", "))}">${circles}${more}</span><span class="go">Compare →</span></div>
   </article>`;
 }
@@ -191,7 +191,7 @@ async function openDrawer(productId) {
           const inner = `
             <div class="rn">${storeBadge(o.retailer_slug)}<span class="rname">${esc(o.retailer_name || "Retailer")}</span>${availBadge(o.availability)}</div>
             <span class="ra">${timeAgo(o.last_seen_at)}</span>
-            <span class="rp">${o.price != null ? fmtShort(o.price, o.currency) : "—"}</span>`;
+            <span class="rp">${o.price != null ? fmtShort(o.price, o.currency) : "\u2014"}</span>`;
           return o.url
             ? `<a class="d-row${o === best ? " best" : ""}" href="${esc(o.url)}" target="_blank" rel="noopener">${inner}</a>`
             : `<div class="d-row${o === best ? " best" : ""}">${inner}</div>`;

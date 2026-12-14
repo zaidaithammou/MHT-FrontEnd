@@ -92,7 +92,7 @@ function slotCard(s) {
         <span>${it.qty}</span>
         <button data-inc="${s.cat}" aria-label="Increase quantity">+</button>
       </div>
-      <div class="b-price">${it.price != null ? fmtShort(it.price * it.qty, it.currency) : "—"}</div>
+      <div class="b-price">${it.price != null ? fmtShort(it.price * it.qty, it.currency) : "\u2014"}</div>
       <button class="b-swap" data-swap="${s.cat}">Change</button>
       <button class="b-rm" data-rm="${s.cat}" aria-label="Remove part">✕</button>
     </div>
@@ -143,7 +143,7 @@ function renderTotals() {
           <div class="b-meta"><span class="b-cat">${esc(catLabel(it.category))}</span>${it.retailer_name ? `<span>· ${esc(it.retailer_name)}</span>` : ""}</div>
         </div>
         <div class="b-item-side">
-          <div class="b-line">${it.price != null ? fmtShort(it.price * it.qty, it.currency) : "—"}</div>
+          <div class="b-line">${it.price != null ? fmtShort(it.price * it.qty, it.currency) : "\u2014"}</div>
           <button class="b-rm" data-rm2="${cat}" aria-label="Remove">✕</button>
         </div>
       </div>`).join("");
@@ -362,7 +362,7 @@ function modalRow(d) {
       ${notes}
     </div>
     <div class="b-side">
-      <div class="b-price">${d.price != null ? fmtShort(d.price, d.currency) : "—"}</div>
+      <div class="b-price">${d.price != null ? fmtShort(d.price, d.currency) : "\u2014"}</div>
       <button class="btn sm${isSel ? " ghost" : ""}" data-pick="${d.product_id}">${isSel ? "Selected ✓" : "Select"}</button>
     </div>
   </div>`;
