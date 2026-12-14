@@ -1,4 +1,4 @@
-/* MHT cookie consent — GDPR/ePrivacy-style notice covering AdSense cookies.
+/* MHT cookie consent - GDPR/ePrivacy-style notice covering AdSense cookies.
  * Shows once; choice persists in localStorage. AdSense stays disabled until
  * accepted: ads.js checks window.__mhtConsent before pushing ad requests.
  */

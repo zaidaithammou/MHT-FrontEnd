@@ -1,4 +1,4 @@
-/* MHT search page — full-text product search across every category
+/* MHT search page - full-text product search across every category
    with sort and paging. Results render as standard deal cards. */
 const PAGE = 48;
 const params = new URLSearchParams(location.search);

@@ -1,4 +1,4 @@
-/* MHT storefront — consumes /api/v1 public endpoints only.
+/* MHT storefront - consumes /api/v1 public endpoints only.
    Shared helpers live in common.js, category defs in categories.js. */
 
 /* ---------------- stats ---------------- */
@@ -45,7 +45,7 @@ async function loadRetailers() {
 
 /* ---------------- deals ----------------
    The homepage "Trending now" section shows ONLY products stocked by
-   multiple retailers — every fetch carries min_stores=2, so the heavy
+   multiple retailers - every fetch carries min_stores=2, so the heavy
    best-per-category fan-out is gone entirely. */
 let deals = [];
 let dealsLoaded = false;
@@ -159,5 +159,5 @@ $("#searchInput").addEventListener("keydown", (e) => {
 });
 document.addEventListener("click", (e) => { if (!e.target.closest(".search")) hideSuggest(); });
 
-/* boot — single multi-store deals fetch; no fan-out, no lazy loading */
+/* boot - single multi-store deals fetch; no fan-out, no lazy loading */
 loadStats(); loadRetailers(); loadDeals();

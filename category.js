@@ -1,4 +1,4 @@
-/* MHT category page — full catalogue for one category with sort,
+/* MHT category page - full catalogue for one category with sort,
    facet filters and paging. */
 const PAGE = 48;
 const params = new URLSearchParams(location.search);
@@ -126,7 +126,7 @@ async function load(append = false) {
     const fp = facetParams();
     let url = `/deals?limit=${PAGE}&offset=${off}&sort=${sort}&freshness_hours=${FRESH_H}`;
     if (isDrop) url += "&sale_only=1";
-    // Authoritative filter: AI-assigned specs.category — keyword soup
+    // Authoritative filter: AI-assigned specs.category - keyword soup
     // let keyboards into HDD pages and projectors into Laptops.
     const useCat = !isDrop && cat && cat.id && cat.id !== "stores";
     if (useCat) url += "&cat=" + encodeURIComponent(cat.id);

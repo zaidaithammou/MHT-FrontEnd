@@ -1,4 +1,4 @@
-/* MHT PC Parts Builder — slot-based picker (PCPartPicker style).
+/* MHT PC Parts Builder - slot-based picker (PCPartPicker style).
    Each component slot holds one product; "Add" opens a modal with
    live-priced candidates for that category. Build persists in
    localStorage ("mht_build"). */
@@ -8,7 +8,7 @@ const BUILD_FRESH_H = 48;   // builder offers: verified in-stock within 48h
 const PAGE = 24;
 const MODAL_PAGE = 48;
 
-/* Component slots — one per main build category. */
+/* Component slots - one per main build category. */
 const SLOTS = [
   { cat: "cpu",      label: "CPU" },
   { cat: "mobo",     label: "Motherboard" },
@@ -252,7 +252,7 @@ async function loadModal(append = false) {
   const list = $("#bModalList");
   if (!append) list.innerHTML = `<div class="skeleton" style="height:64px"></div>`.repeat(5);
   try {
-    // Prefer /builder/parts — it annotates each candidate with live
+    // Prefer /builder/parts - it annotates each candidate with live
     // compatibility vs the rest of the build. Fall back to /deals.
     const others = {};
     for (const [c, o] of Object.entries(build))
@@ -332,7 +332,7 @@ function modalRow(d) {
   const cur = build[activeSlot];
   const isSel = cur && cur.product_id === d.product_id;
   // Compatibility badge: click expands the plain-language explanation.
-  // No links, no comparisons — just what to check before buying.
+  // No links, no comparisons - just what to check before buying.
   const errs = d.compat_errors | 0, warns = d.compat_warnings | 0;
   const cat = d.category || activeSlot;
   const checked = modalContext && CORE_CHECK_CATS.has(cat);

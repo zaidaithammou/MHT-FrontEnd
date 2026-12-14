@@ -1,9 +1,9 @@
-/* MHT shared UI helpers — used by index, category and stores pages. */
+/* MHT shared UI helpers - used by index, category and stores pages. */
 /* Same-origin everywhere: the backend serves the frontend in local dev,
-   and Netlify proxies /api/* to the backend in production —
+   and Netlify proxies /api/* to the backend in production -
    no cross-origin calls, no hardcoded hosting URLs. */
 const API = "/api/v1";
-/* Offer freshness window — widened so listings stay visible between scrapes. */
+/* Offer freshness window - widened so listings stay visible between scrapes. */
 const FRESH_H = 96;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];

@@ -1,6 +1,6 @@
-/* MHT category definitions — shared by homepage subnav and category pages.
+/* MHT category definitions - shared by homepage subnav and category pages.
    kw = OR-terms sent to /deals?q= (backend: "|" = OR groups, spaces = AND).
-   ex = phrases sent to /deals?ex= — excluded from name/brand/model. */
+   ex = phrases sent to /deals?ex= - excluded from name/brand/model. */
 const BUN = "portable|laptop|notebook|macbook|mac book|chromebook|thinkpad|ideapad|ideacentre|thinkcentre|surface|pc portable|ordinateur|tour gaming|pc gamer|pc de bureau|pc fixe|pc assemble|pc monté|config|configuration|build|nitro|predator|victus|omen|inspiron|optiplex|prodesk|elitebook|probook|pavilion|vivobook|zenbook|aspire|extensa|legion|zephyrus|helios|katana|spectre|gram|imac|mac mini|mac pro|xps|zbook|precision|yoga|vector|blade|modern|desktop|all-in-one|tout-en-un|ps5|playstation|xbox|nintendo|switch oled|console|pro tower|sff|tiny|hp 14|hp 15|hp 24|hp 25|hp 27|g16|g15|g14|a16|a15|raider|stealth|galaxy book|surface book|flow x|creator|prestige|envy|vostro|latitude|setup|complet|venom|pack| + |gaming pc|pc gaming|loq|cyborg|crosshair 1|f16|f15|vortex|scar|a18|a17|pro max|pc pro|workstation|station de travail|station travail|serveur|server rack|poweredge|proliant|thinkstation|r760|r660|r760xs|optiplex tower|precision tower";
 const PARTS = "carte graphique|rtx|gtx|radeon|geforce|processeur|cpu|ryzen|carte mère|motherboard|alimentation|psu|moniteur|écran|display|manette|gamepad|joystick|webcam|casque|ssd|nvme|m.2|hdd|ddr4|ddr5|barrette|mémoire|boîtier|châssis|case|ventirad|refroidissement|watercooling|aio|ventilateur|clavier|souris|onduleur|switch|routeur|carte son|carte réseau|microsd|micro sd|carte sd|carte mémoire|câble|cable|adaptateur|convertisseur|hdmi|dvi|splitter|riser|externe|enclosure|lecteur|dock";
 const CATEGORIES = [
@@ -51,7 +51,7 @@ function detectCategory(d) {
   return null;
 }
 
-/* A "PC build" must contain at least two distinct computer components —
+/* A "PC build" must contain at least two distinct computer components -
    a single GPU or RAM stick is never a build. */
 const BUNDLE_PART_KEYS = ["cpu", "gpu", "ram", "storage", "psu", "cooling"];
 function bundleHasParts(d) {
@@ -85,7 +85,7 @@ function renderCategoryTiles(el, activeId) {
   bindCategoryDrops(el);
 }
 
-/* The dropdown is an in-flow second row inside .subnav — it expands the
+/* The dropdown is an in-flow second row inside .subnav - it expands the
    menu and pushes page content down, never overlays it. */
 function _dropbar() {
   const subnav = document.querySelector(".subnav");
@@ -342,7 +342,7 @@ const NAME_PARSERS = {
   bundles: { contents: _first(/\b(\d+\s*en\s*1|\d+\s*in\s*1|clavier.*souris|souris.*clavier)\b/i), connection: _first(/\b(sans fil|wireless|bluetooth|bt|usb(?:-c)?|filaire?|câble)\b/i), platform: _first(/\b(pc|ps[45]|xbox|switch|android|ios)\b/i) },
 };
 
-/* Socket inference from product names — mirrors backend specs.py.
+/* Socket inference from product names - mirrors backend specs.py.
    AI-enriched spec.socket is frequently wrong; names are reliable. */
 const CHIPSET_SOCKET = {
   A320: "AM4", B350: "AM4", X370: "AM4", B450: "AM4", X470: "AM4",
@@ -392,7 +392,7 @@ function inferSocket(name) {
 }
 
 /* High-confidence fields derivable from the product name itself.
-   Returns {key: value} — an empty-string value means "checked, absent"
+   Returns {key: value} - an empty-string value means "checked, absent"
    so a wrong AI spec doesn't leak through. */
 function inferredSpecs(catId, name) {
   const out = {};

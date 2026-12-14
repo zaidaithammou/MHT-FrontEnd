@@ -1,4 +1,4 @@
-/* Mobile navigation — injected on every page. The desktop .nav-links
+/* Mobile navigation - injected on every page. The desktop .nav-links
    hides below 960px; this restores access to page links and the full
    category map through a burger button + slide-over panel. Loads after
    categories.js where present so the category grid can render. */

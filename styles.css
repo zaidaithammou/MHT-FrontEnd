@@ -1,5 +1,5 @@
 /* ============================================================
-   MHT storefront — design language adapted from price.com
+   MHT storefront - design language adapted from price.com
    paper / navy / red(#ff0000) / coral(#ff575d), Geist +
    Bricolage Grotesque + Instrument Serif, grain, blobs, pills
    ============================================================ */
@@ -307,7 +307,7 @@ a{color:inherit;text-decoration:none}
 .foot-col a:hover{color:#fff}
 .foot-base{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid #ffffff14;
   padding-top:26px;font-size:12.5px;color:#a8a29e}
-/* Slim footer (all pages): every block on a single row — the grid
+/* Slim footer (all pages): every block on a single row - the grid
    auto-fits so pages with fewer link columns still fill the width. */
 .foot-slim{padding-top:44px}
 .foot-slim .foot-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
@@ -410,7 +410,7 @@ a.d-row{text-decoration:none;color:inherit}
 /* ---------- ad rails (category pages) ----------
    Full-height rail inside the category section; the inner .ad-stick is
    sticky so the ad follows the scroll through the whole body, then
-   stops padding-bottom px above the section's bottom edge — it can
+   stops padding-bottom px above the section's bottom edge - it can
    never reach or overlay the footer. Only rendered when the viewport
    is wide enough that the rails sit entirely outside the 1240px
    content wrap. */
@@ -498,12 +498,12 @@ a.d-row{text-decoration:none;color:inherit}
 .d-head{position:relative}
 
 /* ============================================================
-   Device refinements — layered on top of the base breakpoints
+   Device refinements - layered on top of the base breakpoints
    (1020 / 1150 / 640 / 1660) above. Order matters: narrower
    queries come later so they win on shared properties.
    ============================================================ */
 
-/* 13–14" laptops & small desktops (1151–1279px): the filter sidebar
+/* 13-14" laptops & small desktops (1151-1279px): the filter sidebar
    still fits, just tighter; product grid keeps 4 comfortable cols */
 @media (min-width:1151px) and (max-width:1366px){
   .cat-layout{grid-template-columns:210px minmax(0,1fr);gap:22px}
@@ -511,7 +511,7 @@ a.d-row{text-decoration:none;color:inherit}
   .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
 }
 
-/* Tablets portrait & large phones landscape (641–1020px) */
+/* Tablets portrait & large phones landscape (641-1020px) */
 @media (min-width:641px) and (max-width:1020px){
   .hero{padding-top:calc(175px + 2vh);padding-bottom:48px}
   .hero-grid{gap:30px}
@@ -526,7 +526,7 @@ a.d-row{text-decoration:none;color:inherit}
   .cookie-bar{bottom:16px}
 }
 
-/* Phones & small tablets (≤640px) — incl. flip-phone cover screens */
+/* Phones & small tablets (≤640px) - incl. flip-phone cover screens */
 @media (max-width:640px){
   .wrap{--gutter:16px}
   .nav-in{height:62px;gap:12px}
@@ -617,7 +617,7 @@ a.d-row{text-decoration:none;color:inherit}
   .store-card{--w:150px}
 }
 
-/* Phone landscape (short viewport) — reclaim vertical space */
+/* Phone landscape (short viewport) - reclaim vertical space */
 @media (orientation:landscape) and (max-height:540px){
   .hero{padding-top:calc(92px + 1vh);padding-bottom:24px}
   .hero-grid{gap:18px}
@@ -626,7 +626,7 @@ a.d-row{text-decoration:none;color:inherit}
 }
 
 /* ============================================================
-   Mobile navigation — burger + slide-over menu (nav.js)
+   Mobile navigation - burger + slide-over menu (nav.js)
    ============================================================ */
 .nav-burger{display:none;width:42px;height:42px;flex:none;border-radius:14px;
   border:var(--hair);background:#fff;cursor:pointer;padding:0;
@@ -662,7 +662,7 @@ a.d-row{text-decoration:none;color:inherit}
 .mnav-cats .cat-tile .lb{font-size:10.5px;white-space:normal;text-align:center;line-height:1.15}
 
 /* Collapse the inline nav into the burger a little earlier than the
-   old 640px cutoff — links + both buttons overflow around ~960px */
+   old 640px cutoff - links + both buttons overflow around ~960px */
 @media (max-width:960px){
   .nav-links{display:none}
   .nav-burger{display:flex}
@@ -672,7 +672,7 @@ a.d-row{text-decoration:none;color:inherit}
   .nav-acts .btn.ghost{display:none}
 }
 
-/* Category strip — modernize for touch: edge fade, snap scrolling,
+/* Category strip - modernize for touch: edge fade, snap scrolling,
    comfortable tap targets, tighter rhythm */
 @media (max-width:960px){
   /* Categories are already available inside the burger panel. Rendering the
@@ -690,7 +690,7 @@ a.d-row{text-decoration:none;color:inherit}
   .cat-dropbar .cat-tile .lb{font-size:11px}
 }
 
-/* Filter chips row (deal tabs, store tabs) — single swipeable row on
+/* Filter chips row (deal tabs, store tabs) - single swipeable row on
    small screens instead of wrapping into a tall block */
 @media (max-width:640px){
   .cmp-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
@@ -703,7 +703,7 @@ a.d-row{text-decoration:none;color:inherit}
   .mnav-links a{font-size:clamp(22px,6.4vw,28px)}
   .mnav-cats .cat-tile .ic{width:46px;height:46px}
 
-  /* Category filter panel — contained card; each facet becomes a
+  /* Category filter panel - contained card; each facet becomes a
      horizontally swipeable chip rail (delivery-app style) instead of
      a tall wrapping block */
   .filters{flex-direction:column;gap:14px;width:100%;

@@ -1,4 +1,4 @@
-/* MHT — All Stores directory. Consumes /api/v1 public endpoints only. */
+/* MHT - All Stores directory. Consumes /api/v1 public endpoints only. */
 const API = "/api/v1";
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];

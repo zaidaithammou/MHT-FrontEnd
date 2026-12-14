@@ -1,4 +1,4 @@
-/* MHT SEO helper — canonical URL, Open Graph, Twitter Card, JSON-LD.
+/* MHT SEO helper - canonical URL, Open Graph, Twitter Card, JSON-LD.
    Runs on every page; category.js updates title/description first, then
    calls MHT_SEO.apply() once the category is known. */
 (function () {

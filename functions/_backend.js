@@ -1,11 +1,11 @@
 /* Shared upstream proxy for Pages Functions.
  *
- * The SillyDev backend speaks plain HTTP on a raw IP:port allocation —
+ * The SillyDev backend speaks plain HTTP on a raw IP:port allocation -
  * browsers can't call it directly (mixed content), so Pages Functions
  * fetch it server-side. Only the public catalog surface is proxied;
  * auth, admin, user and internal routes are refused here as a second
  * layer of defence (the backend enforces auth itself regardless).
- * NOTE: this file lives in the frontend repo — `functions/` sits at the
+ * NOTE: this file lives in the frontend repo - `functions/` sits at the
  * Pages project root alongside the static files.
  */
 
@@ -75,7 +75,7 @@ function isCacheable(path, method) {
   if (method !== "GET") return false;
   // Never cache user-specific or auth routes
   if (path.startsWith("/api/v1/me") || path.startsWith("/api/v1/auth")) return false;
-  // Don't cache builder compute (validate/optimize) — results are build-specific
+  // Don't cache builder compute (validate/optimize) - results are build-specific
   if (path.startsWith("/api/v1/builder/validate") || path.startsWith("/api/v1/builder/optimize")) return false;
   return CACHEABLE_PREFIXES.some((p) => path === p || path.startsWith(p + "/"));
 }
