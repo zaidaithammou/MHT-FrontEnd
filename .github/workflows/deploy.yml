@@ -9,5 +9,9 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger Pages deploy hook
-        run: curl -fsS -X POST "${{ secrets.CF_DEPLOY_HOOK_URL }}"
+      - uses: actions/checkout@v4
+      - name: Deploy to Pages
+        run: npx wrangler@4 pages deploy . --project-name=mht-7ac --branch=main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
