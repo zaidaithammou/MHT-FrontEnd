@@ -1,0 +1,86 @@
+/* Mobile navigation — injected on every page. The desktop .nav-links
+   hides below 960px; this restores access to page links and the full
+   category map through a burger button + slide-over panel. Loads after
+   categories.js where present so the category grid can render. */
+(function () {
+  function catTile(c) {
+    return `<a class="cat-tile" href="${catHref(c.id)}" title="${c.label}">${_tileInner(c)}</a>`;
+  }
+
+  function init() {
+    const acts = document.querySelector(".nav-acts");
+    if (!acts || acts.querySelector(".nav-burger")) return;
+
+    const burger = document.createElement("button");
+    burger.type = "button";
+    burger.className = "nav-burger";
+    burger.setAttribute("aria-label", "Open menu");
+    burger.setAttribute("aria-expanded", "false");
+    burger.innerHTML = "<span></span><span></span><span></span>";
+
+    let scrim = document.getElementById("mnavScrim");
+    if (!scrim) {
+      scrim = document.createElement("div");
+      scrim.className = "scrim";
+      scrim.id = "mnavScrim";
+      document.body.appendChild(scrim);
+    }
+
+    const panel = document.createElement("aside");
+    panel.className = "mnav";
+    panel.id = "mnav";
+    panel.setAttribute("aria-hidden", "true");
+
+    const cats =
+      typeof CATEGORIES !== "undefined" && typeof catHref === "function"
+        ? `<div class="mnav-sec"><span class="kicker">Categories</span>
+             <div class="mnav-cats">${CATEGORIES.filter((c) => c.id !== "bf").map(catTile).join("")}</div></div>`
+        : "";
+
+    panel.innerHTML = `
+      <div class="mnav-head">
+        <span class="kicker">Menu</span>
+        <button type="button" class="drawer-close" data-mnav-close aria-label="Close menu">✕</button>
+      </div>
+      <nav class="mnav-links">
+        <a href="/#deals">Deals <span class="arrow">→</span></a>
+        <a href="/stores.html">All stores <span class="arrow">→</span></a>
+        <a href="/search.html">Search <span class="arrow">→</span></a>
+        <a href="/builder.html">Build your setup <span class="arrow">→</span></a>
+        <a href="/#how">How it works <span class="arrow">→</span></a>
+        <a href="/#faq">FAQ <span class="arrow">→</span></a>
+      </nav>
+      <div class="mnav-cta">
+        <a class="btn red" href="/builder.html"><span>Build your setup</span> <span class="arrow">→</span></a>
+      </div>
+      ${cats}`;
+
+    document.body.appendChild(panel);
+
+    const setOpen = (open) => {
+      panel.classList.toggle("on", open);
+      scrim.classList.toggle("on", open);
+      burger.classList.toggle("on", open);
+      burger.setAttribute("aria-expanded", String(open));
+      panel.setAttribute("aria-hidden", String(!open));
+      document.body.style.overflow = open ? "hidden" : "";
+    };
+
+    burger.addEventListener("click", () => setOpen(!panel.classList.contains("on")));
+    scrim.addEventListener("click", () => setOpen(false));
+    panel.addEventListener("click", (e) => {
+      if (e.target.closest("a") || e.target.closest("[data-mnav-close]")) setOpen(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && panel.classList.contains("on")) setOpen(false);
+    });
+
+    acts.prepend(burger);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();

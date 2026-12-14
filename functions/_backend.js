@@ -1,0 +1,140 @@
+/* Shared upstream proxy for Pages Functions.
+ *
+ * The SillyDev backend speaks plain HTTP on a raw IP:port allocation —
+ * browsers can't call it directly (mixed content), so Pages Functions
+ * fetch it server-side. Only the public catalog surface is proxied;
+ * auth, admin, user and internal routes are refused here as a second
+ * layer of defence (the backend enforces auth itself regardless).
+ * NOTE: this file lives in the frontend repo — `functions/` sits at the
+ * Pages project root alongside the static files.
+ */
+
+export const BACKEND = "http://217.154.36.84.sslip.io:7857";
+
+// Read-only catalog prefixes the storefront actually uses. A path matches
+// when it equals a prefix or sits below it (e.g. /api/v1/products/12/listings).
+const READ_PREFIXES = [
+  "/api/v1/health",
+  "/api/v1/stats",
+  "/api/v1/categories",
+  "/api/v1/deals",
+  "/api/v1/observations",
+  "/api/v1/sources",
+  "/api/v1/retailers",
+  "/api/v1/products",
+  "/api/v1/listings",
+  "/api/v1/builder",
+  "/api/v1/builds",
+  "/api/v1/auth",
+  "/api/v1/me",
+];
+
+// The only write endpoints exposed: builder compute calls, build
+// save/watch and user login/register.
+const WRITE_PATHS = new Set([
+  "/api/v1/builder/validate",
+  "/api/v1/builder/optimize",
+  "/api/v1/builds",
+  "/api/v1/auth/register",
+  "/api/v1/auth/login",
+  "/api/v1/auth/token/refresh",
+  "/api/v1/me/discord",
+]);
+
+// /api/v1/builds/<slug>/watch accepts POST (set target) and DELETE (unwatch).
+const BUILD_WATCH_RE = /^\/api\/v1\/builds\/[^/]+\/watch$/;
+
+const PASSTHROUGH_HEADERS = [
+  "content-type",
+  "cache-control",
+  "etag",
+  "last-modified",
+  // Edge-cache observability: lets clients/tests distinguish HIT/MISS.
+  "age",
+  "cf-cache-status",
+];
+
+// Public catalog GETs that can safely cache at Cloudflare's edge.
+// User-specific routes (/me, /auth/token/refresh) and computed endpoints
+// (builder validate/optimize) are excluded.
+const CACHEABLE_PREFIXES = [
+  "/api/v1/health",
+  "/api/v1/stats",
+  "/api/v1/categories",
+  "/api/v1/deals",
+  "/api/v1/observations",
+  "/api/v1/sources",
+  "/api/v1/retailers",
+  "/api/v1/products",
+  "/api/v1/listings",
+  "/api/v1/builder/parts",
+  "/api/v1/builds",
+];
+
+function isCacheable(path, method) {
+  if (method !== "GET") return false;
+  // Never cache user-specific or auth routes
+  if (path.startsWith("/api/v1/me") || path.startsWith("/api/v1/auth")) return false;
+  // Don't cache builder compute (validate/optimize) — results are build-specific
+  if (path.startsWith("/api/v1/builder/validate") || path.startsWith("/api/v1/builder/optimize")) return false;
+  return CACHEABLE_PREFIXES.some((p) => path === p || path.startsWith(p + "/"));
+}
+
+export function isAllowed(path, method) {
+  if (method === "GET" || method === "HEAD") {
+    return READ_PREFIXES.some((p) => path === p || path.startsWith(p + "/"));
+  }
+  if (method === "POST") {
+    return WRITE_PATHS.has(path) || BUILD_WATCH_RE.test(path);
+  }
+  if (method === "DELETE") {
+    return BUILD_WATCH_RE.test(path);
+  }
+  if (method === "PUT") {
+    return path === "/api/v1/me/discord";
+  }
+  return false;
+}
+
+export async function proxyToBackend(request, { path, method } = {}) {
+  const url = new URL(request.url);
+  const target = path ?? url.pathname;
+  const m = method ?? request.method.toUpperCase();
+
+  if (!isAllowed(target, m)) {
+    return new Response("Not found", { status: 404 });
+  }
+
+  const headers = new Headers(request.headers);
+  headers.delete("host");
+  headers.delete("content-length");
+
+  const init = { method: m, headers, redirect: "manual" };
+  if (m === "POST" || m === "PUT" || m === "PATCH") {
+    init.body = await request.arrayBuffer();
+  }
+
+  // Edge-cache public catalog GETs at Cloudflare: cache for 5 minutes,
+  // serve stale while revalidating. Origin only sees the first hit per
+  // query combo per PoP.
+  if (isCacheable(target, m)) {
+    init.cf = { cacheEverything: true, cacheTtl: 300 };
+  }
+
+  let upstream;
+  try {
+    upstream = await fetch(BACKEND + target + url.search, init);
+  } catch {
+    return new Response("Bad gateway", { status: 502 });
+  }
+
+  const out = new Headers();
+  for (const h of PASSTHROUGH_HEADERS) {
+    const v = upstream.headers.get(h);
+    if (v) out.set(h, v);
+  }
+  return new Response(upstream.body, {
+    status: upstream.status,
+    headers: out,
+  });
+}

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3581572065190222" crossorigin="anonymous"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MHT: Build your PC setup, compare prices in Morocco</title>
+<meta name="description" content="Compile your PC build part by part and compare live prices across Moroccan retailers, running total included.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css?v=65">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="/">
+      <img src="/images/logo-320.png" alt="MHT" class="logo-img">
+      <span class="logo-txt"><span class="lt-line">Moroccan Hardware</span><span class="lt-line"><em>Price Tracker</em></span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/#deals">Deals</a>
+      <a href="/stores.html">Stores</a>
+      <a href="/search.html">Search</a>
+      <a href="/#how">How it works</a>
+      <a href="/#faq">FAQ</a>
+    </nav>
+    <div class="nav-acts">
+      <a class="btn sm" href="/builder.html"><span>Build your setup</span> <span class="arrow">→</span></a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="builder" id="builder">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    </div>
+    <div class="wrap head">
+      <div>
+        <span class="kicker">PC Parts Builder</span>
+        <h2 class="h-display sm">Build your setup,<br>priced live.</h2>
+        <p class="sub">Pick a component slot, choose from live retailer prices, and watch your total update.</p>
+      </div>
+    </div>
+    <div class="wrap builder-grid">
+      <div class="b-slots" id="bSlots"></div>
+      <aside class="b-cart">
+        <div class="b-cart-head">
+          <span class="kicker">Your build</span>
+          <button class="f-clear" id="bClear" disabled>Clear all</button>
+        </div>
+        <div class="b-items" id="bItems">
+          <div class="empty">Your build is empty. Pick parts into the slots.</div>
+        </div>
+        <div class="b-total">
+          <span class="kicker">Estimated total</span>
+          <b id="bTotal">0 <small>MAD</small></b>
+          <span class="b-count" id="bCount"></span>
+        </div>
+        <div class="b-analysis" id="bAnalysis" hidden>
+          <div class="b-watt" id="bWatt"></div>
+          <div class="b-issues" id="bIssues"></div>
+        </div>
+        <div class="b-plan" id="bPlan" hidden>
+          <div class="b-plan-tabs" id="bPlanTabs">
+            <button class="chip on" data-mode="auto">Best price</button>
+            <button class="chip" data-mode="single">Single store</button>
+            <button class="chip" data-mode="split">Split stores</button>
+          </div>
+          <div class="b-plan-body" id="bPlanBody"></div>
+        </div>
+        <div class="b-share">
+          <button class="btn ghost sm" id="bShareLink"><span>Copy link</span></button>
+          <button class="btn ghost sm" id="bShareMd"><span>Copy Markdown</span></button>
+          <button class="btn ghost sm" id="bSaveBuild"><span>Save build</span></button>
+          <button class="btn ghost sm" id="bWatchBuild" disabled title="Discord alerts are coming soon"><span>Watch price</span><span class="soon-tag">soon</span></button>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<!-- part picker modal -->
+<div class="b-modal-scrim" id="bModalScrim"></div>
+<div class="b-modal" id="bModal" role="dialog" aria-modal="true">
+  <div class="b-modal-head">
+    <div>
+      <span class="kicker" id="bModalCat">Pick a part</span>
+      <h3 class="h-display sm" id="bModalTitle">Select component</h3>
+    </div>
+    <button class="drawer-close" id="bModalClose" aria-label="Close">✕</button>
+  </div>
+  <div class="b-tools">
+    <div class="search">
+      <input id="bModalSearch" type="search" placeholder="Search within this category…" autocomplete="off" aria-label="Search parts">
+    </div>
+  </div>
+  <div class="b-modal-list" id="bModalList"></div>
+  <div class="more-row" id="bModalMoreRow" style="display:none">
+    <button class="btn ghost" id="bModalMore"><span>Show more</span> <span class="arrow">→</span></button>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer">
+  <button class="drawer-close" id="drawerClose">✕</button>
+  <div id="drawerBody"><div class="skeleton"></div><div class="skeleton"></div></div>
+</aside>
+
+<!-- auth modal (login/register for build watches) -->
+<div class="b-modal-scrim" id="bAuthScrim"></div>
+<div class="b-modal b-auth" id="bAuth" role="dialog" aria-modal="true">
+  <div class="b-modal-head">
+    <div>
+      <span class="kicker">Account</span>
+      <h3 class="h-display sm" id="bAuthTitle">Log in to watch prices</h3>
+    </div>
+    <button class="drawer-close" id="bAuthClose" aria-label="Close">✕</button>
+  </div>
+  <div class="b-auth-body">
+    <p class="b-auth-note">Save builds and get a Discord DM when the optimal total hits your target.</p>
+    <label class="b-field">Email
+      <input id="bAuthEmail" type="email" autocomplete="email" placeholder="you@example.com">
+    </label>
+    <label class="b-field">Password
+      <input id="bAuthPass" type="password" autocomplete="current-password" placeholder="••••••••">
+    </label>
+    <div class="b-auth-err" id="bAuthErr" hidden></div>
+    <div class="b-auth-actions">
+      <button class="btn" id="bAuthLogin"><span>Log in</span></button>
+      <button class="btn ghost" id="bAuthRegister"><span>Create account</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- watch modal (target price) -->
+<div class="b-modal-scrim" id="bWatchScrim"></div>
+<div class="b-modal b-auth" id="bWatch" role="dialog" aria-modal="true">
+  <div class="b-modal-head">
+    <div>
+      <span class="kicker">Price watch</span>
+      <h3 class="h-display sm">Alert me when the build total drops</h3>
+    </div>
+    <button class="drawer-close" id="bWatchClose" aria-label="Close">✕</button>
+  </div>
+  <div class="b-auth-body">
+    <label class="b-field">Target total (MAD)
+      <input id="bWatchTarget" type="number" min="1" step="1" placeholder="e.g. 20000">
+    </label>
+    <label class="b-field">Strategy
+      <select id="bWatchStrategy">
+        <option value="split">Cheapest split-store total</option>
+        <option value="single">Cheapest single-store total</option>
+      </select>
+    </label>
+    <label class="b-field">Discord user ID <small>(for DM alerts. Find yours via Discord settings → Advanced)</small>
+      <input id="bWatchDiscord" type="text" inputmode="numeric" placeholder="e.g. 123456789012345678">
+    </label>
+    <div class="b-auth-err" id="bWatchErr" hidden></div>
+    <div class="b-auth-actions">
+      <button class="btn" id="bWatchSave"><span>Watch build</span></button>
+    </div>
+  </div>
+</div>
+
+<footer class="foot foot-slim">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <img src="/images/logo-320.png" alt="MHT" class="logo-img foot-logo">
+      <p>Morocco's hardware price intelligence, tracked around the clock.</p>
+    </div>
+    <div class="foot-col">
+      <b>Platform</b>
+      <a href="/#deals">Deals</a><a href="/stores.html">Stores</a><a href="/builder.html">Build your setup</a>
+    </div>
+    <div class="foot-col">
+      <b>Legal</b>
+      <a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a>
+    </div>
+  </div>
+  <div class="wrap foot-base">© 2026 MHT. Moroccan Hardware Price Tracker</div>
+</footer>
+
+<script src="/seo.js?v=39"></script>
+<script src="/common.js?v=44"></script>
+<script src="/categories.js?v=40"></script>
+<script src="/nav.js?v=41"></script>
+<script src="/builder.js?v=10"></script>
+<script src="/cookies.js?v=39"></script>
+</body>
+</html>

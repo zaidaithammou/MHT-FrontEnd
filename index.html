@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3581572065190222" crossorigin="anonymous"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MHT: Compare PC Hardware Prices in Morocco | GPUs, CPUs, RAM, Laptops</title>
+<meta name="description" content="Compare GPU, CPU, motherboard, RAM, SSD, laptop and gaming PC prices across Moroccan retailers and marketplaces. Live price comparison, drop alerts and restock tracking. Discord notifications coming soon.">
+<meta name="keywords" content="prix maroc, hardware maroc, gpu prix, cpu maroc, pc gamer prix, comparaison prix informatique, price tracker morocco">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css?v=65">
+</head>
+<body>
+
+<!-- ======================= NAV ======================= -->
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#">
+      <img src="/images/logo-320.png" alt="MHT" class="logo-img">
+      <span class="logo-txt"><span class="lt-line">Moroccan Hardware</span><span class="lt-line"><em>Price Tracker</em></span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#deals">Deals</a>
+      <a href="/stores.html">Stores</a>
+      <a href="/search.html">Search</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-acts">
+      <a class="btn sm" href="/builder.html"><span>Build your setup</span> <span class="arrow">→</span></a>
+    </div>
+  </div>
+  <div class="subnav"><div class="subnav-in" id="subNav"></div></div>
+</header>
+
+<!-- ======================= HERO ======================= -->
+<section class="hero" id="top">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  </div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1 class="h-display">
+        <span class="line"><span class="w">Compare</span> <span class="w">prices.</span></span>
+        <span class="line"><span class="w">Track</span> <span class="w">every</span> <span class="w serif">dirham.</span></span>
+      </h1>
+      <p class="lede rv">We monitor Moroccan PC hardware retailers and marketplaces around the clock, detecting price drops, restocks and new deals. Discord alerts coming soon.</p>
+
+      <form class="search rv" id="searchForm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="searchInput" type="search" placeholder="RTX 5070, Ryzen 7, iPhone… try “graphics card”" autocomplete="off">
+        <button class="btn sm" type="submit"><span>Search</span> <span class="arrow">→</span></button>
+        <div class="suggest" id="suggest" hidden></div>
+      </form>
+      <div class="search-hint" id="searchHint"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ======================= STATS ======================= -->
+<section class="stats">
+  <div class="wrap stats-grid" id="statsGrid">
+    <div class="stat"><b data-stat="retailers">–</b><span>retailers &amp; marketplaces</span></div>
+    <div class="stat"><b data-stat="products">–</b><span>products tracked</span></div>
+    <div class="stat"><b data-stat="observations">–</b><span>price observations</span></div>
+    <div class="stat"><b data-stat="events">–</b><span>events detected</span></div>
+  </div>
+</section>
+
+<!-- ======================= RETAILERS MARQUEE ======================= -->
+<section class="stores" id="retailers">
+  <div class="wrap head">
+    <div>
+      <span class="kicker">Tracked sources</span>
+      <h2 class="h-display sm">Every Moroccan store,<br>one place.</h2>
+    </div>
+  </div>
+  <div class="marquee-wrap"><div class="marquee" id="retailerMarquee"></div></div>
+</section>
+
+<!-- ======================= DEALS ======================= -->
+<section class="products" id="deals">
+  <div class="wrap head">
+    <div>
+      <span class="kicker">Trending now</span>
+      <h2 class="h-display sm">Lowest prices,<br>compared live.</h2>
+      <p class="sub">Products stocked by multiple retailers: cheapest verified in-stock offer, compared live.</p>
+    </div>
+  </div>
+  <div class="wrap"><div class="grid" id="dealGrid"></div></div>
+  <div class="wrap more-row"><button class="btn ghost" id="loadMore"><span>Load more deals</span> <span class="arrow">→</span></button></div>
+  <aside class="ad-rail ad-left"><div class="ad-stick"><div class="ad-slot" data-side="left"></div></div></aside>
+  <aside class="ad-rail ad-right"><div class="ad-stick"><div class="ad-slot" data-side="right"></div></div></aside>
+</section>
+
+<!-- ======================= HOW IT WORKS ======================= -->
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="how-head">
+      <span class="kicker on-dark">How it works</span>
+      <h2 class="h-display">Set it once.<br>We watch <em>everything.</em></h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="num">01</span>
+        <h3>We track <em>every</em> retailer</h3>
+        <p>23 Moroccan hardware stores and marketplaces (PCs, components, peripherals) scraped continuously with verified adapters.</p>
+      </div>
+      <div class="step">
+        <span class="num">02</span>
+        <h3>Every change becomes <em>an event</em></h3>
+        <p>Price drops, increases, restocks and stockouts are detected per listing, deduplicated and stored as durable events, even across restarts.</p>
+      </div>
+      <div class="step">
+        <span class="num">03</span>
+        <h3>You get <em>alerts</em> <span class="soon-tag">soon</span></h3>
+        <p>Personalized per user: watchlists, build price watches, minimum drop thresholds. Discord DM delivery via n8n is being wired up. Coming soon.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= BENTO ======================= -->
+<section class="bento" id="features">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <span class="kicker">Platform</span>
+        <h2 class="h-display sm">Built for people<br>who hate overpaying.</h2>
+      </div>
+    </div>
+    <div class="bento-grid">
+      <a class="tile t-big" href="#deals">
+        <span class="ic">📉</span>
+        <h3>Price drop alerts</h3>
+        <p>Track any product. Set your threshold and we notify you the moment a verified in-stock offer drops below it.</p>
+        <span class="more">See deals →</span>
+      </a>
+      <a class="tile" href="#deals">
+        <span class="ic">🔍</span>
+        <h3>Market comparison</h3>
+        <p>Every offer for a product side by side: price, retailer, availability, freshness.</p>
+        <span class="more">Compare →</span>
+      </a>
+      <a class="tile" href="#retailers">
+        <span class="ic">📦</span>
+        <h3>Restock radar</h3>
+        <p>Know the second a sold-out GPU or laptop is back before it sells again.</p>
+        <span class="more">Track →</span>
+      </a>
+      <a class="tile" href="#faq">
+        <span class="ic">🛡️</span>
+        <h3>Verified only</h3>
+        <p>Only explicit in-stock offers with fresh observations count as purchasable. No phantom deals.</p>
+        <span class="more">How →</span>
+      </a>
+      <a class="tile" href="#faq">
+        <span class="ic">💬</span>
+        <h3>Discord delivery <span class="soon-tag">soon</span></h3>
+        <p>Personalized notifications via n8n orchestration: retries, quiet hours, dead-letter visibility. Coming soon.</p>
+        <span class="more">Details →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= FAQ ======================= -->
+<section class="faq" id="faq">
+  <div class="wrap faq-grid">
+    <div>
+      <span class="kicker">FAQ</span>
+      <h2 class="h-display sm">Questions,<br>answered.</h2>
+    </div>
+    <div class="faq-list">
+      <details open><summary>What is MHT?</summary><p>A price-monitoring platform for Moroccan computer hardware. It scrapes approved retailers and marketplaces, normalizes prices, detects changes, and notifies you, primarily via Discord through n8n.</p></details>
+      <details><summary>Which stores are tracked?</summary><p>23 canonical sources: PCStore, Duga, Workstation, Africa Gaming, CasaConfig, Inmedia, Osaka, Link Solutions, Setup Game, TechSpace, AgaGaming, Maydan, Gamer Store Maroc, UltraPC, NextLevel PC, ProGear, PC Gamer, PC Gamer Casa, GamingZone, Iris.ma, plus Marjane Mall, Electroplanet and Facebook Marketplace (limited/blocked, documented in the source audit).</p></details>
+      <details><summary>How fresh is the data?</summary><p>Listings are re-scraped on per-source schedules. Only offers seen within 48 hours and explicitly marked in-stock appear as purchasable. Stale and out-of-stock offers are excluded but preserved in history.</p></details>
+      <details><summary>How do alerts work?</summary><p>Create an account, link your Discord ID, verify it, then add watchlist items, alert rules or a saved-build price watch. The backend fans events out to your deliveries (subscribed types, minimum % change, quiet hours) and n8n delivers the Discord message. Discord delivery is currently being finalized and marked as coming soon.</p></details>
+      <details><summary>Is this affiliated with the retailers?</summary><p>No. It's an independent monitoring project. Prices are collected transparently via public pages and APIs; Cloudflare-protected sources are documented rather than bypassed.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= CTA / FOOTER ======================= -->
+<section class="cta">
+  <div class="wrap">
+    <h2 class="h-display">Stop overpaying.<br><em>Start tracking your spendings.</em></h2>
+    <p class="lede">The next price drop could be tomorrow. Be the first to know.</p>
+    <div class="hero-acts">
+      <a class="btn white" href="#deals"><span>Explore deals</span> <span class="arrow">→</span></a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot foot-slim">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <img src="/images/logo-320.png" alt="MHT" class="logo-img foot-logo">
+      <p>Moroccan Hardware Price Tracker: market intelligence for PC hardware in Morocco.</p>
+    </div>
+    <div class="foot-col">
+      <b>Platform</b>
+      <a href="#deals">Deals</a><a href="/stores.html">Stores</a><a href="#how">How it works</a><a href="#faq">FAQ</a>
+    </div>
+    <div class="foot-col">
+      <b>Developers</b>
+      <a href="/api/v1/health">Health</a>
+    </div>
+    <div class="foot-col">
+      <b>Project</b>
+      <a href="https://github.com" rel="noopener">GitHub</a>
+    </div>
+    <div class="foot-col">
+      <b>Legal</b>
+      <a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a>
+    </div>
+  </div>
+  <div class="wrap foot-base">
+    <span>© 2026 MHT. Independent project, not affiliated with listed retailers.</span>
+    <span>FastAPI · SQLAlchemy · SQLite · n8n · Discord</span>
+  </div>
+</footer>
+
+<!-- product detail slide-over -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer">
+  <button class="drawer-close" id="drawerClose">✕</button>
+  <div id="drawerBody"><div class="skeleton"></div><div class="skeleton"></div></div>
+</aside>
+
+<script src="/seo.js?v=39"></script>
+<script src="/common.js?v=44"></script>
+<script src="/categories.js?v=40"></script>
+<script src="/nav.js?v=41"></script>
+<script src="/app.js?v=44"></script>
+<script src="/ads.js?v=39"></script>
+<script src="/cookies.js?v=39"></script>
+</body>
+</html>

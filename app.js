@@ -1,0 +1,163 @@
+/* MHT storefront — consumes /api/v1 public endpoints only.
+   Shared helpers live in common.js, category defs in categories.js. */
+
+/* ---------------- stats ---------------- */
+async function loadStats() {
+  try {
+    const s = await api("/stats");
+    $$("[data-stat]").forEach((el) => {
+      const k = el.dataset.stat;
+      el.textContent = (s[k] ?? 0).toLocaleString("fr-MA");
+    });
+  } catch { /* stats are decorative */ }
+}
+
+/* ---------------- retailers ---------------- */
+function retailerCard(r, i) {
+  const color = MONO_COLORS[i % MONO_COLORS.length];
+  const fg = color === "#1f0d0d" || color === "#3d0f0f" ? "#fff" : color;
+  const status = r.integration_status || "verified";
+  const live = status === "verified" && (r.listing_count || 0) > 0;
+  const shown = live ? "verified" : "coming_soon";
+  return `<div class="store-card">
+    <div class="lg">
+      <span class="mono" style="color:${fg}">${initials(r.name)}</span>
+      ${logoImg(r.slug)}
+    </div>
+    <div class="t"><div class="name">${esc(r.name)}</div>
+    <div class="meta"><span class="kind">${esc(r.kind)}</span>
+    <span class="status ${statusClass(shown)}">${statusLabel(shown)}</span></div></div>
+  </div>`;
+}
+
+function renderSubnav() {
+  renderCategoryTiles($("#subNav"));
+}
+
+async function loadRetailers() {
+  try {
+    const list = await hydrateRetailers();
+    const html = list.map(retailerCard).join("");
+    $("#retailerMarquee").innerHTML = html + html;   // seamless loop
+    renderSubnav();
+  } catch (e) { console.error(e); }
+}
+
+/* ---------------- deals ----------------
+   The homepage "Trending now" section shows ONLY products stocked by
+   multiple retailers — every fetch carries min_stores=2, so the heavy
+   best-per-category fan-out is gone entirely. */
+let deals = [];
+let dealsLoaded = false;
+let dealOffset = 0;
+const DEALS_PAGE = 24;
+
+function renderDeals() {
+  const grid = $("#dealGrid");
+  if (!dealsLoaded && !deals.length) {
+    grid.innerHTML = Array(8).fill(0).map(() => `
+      <div class="card-skeleton">
+        <div class="sk-img"></div>
+        <div class="sk-line sk-title"></div>
+        <div class="sk-line sk-sub"></div>
+        <div class="sk-line sk-price"></div>
+      </div>
+    `).join("");
+    return;
+  }
+  if (!deals.length) {
+    grid.innerHTML = `<div class="empty">No multi-store deals match. Try another search or check back after the next scrape run.</div>`;
+    return;
+  }
+  grid.innerHTML = deals.map(dealCard).join("");
+  bindDealCards(grid);
+}
+
+async function loadDeals(append = false) {
+  const offset = append ? dealOffset : 0;
+  try {
+    const url = `/deals?limit=${DEALS_PAGE}&offset=${offset}&sort=relevance&freshness_hours=${FRESH_H}&min_stores=2`;
+    const list = await api(url);
+    deals = append
+      ? [...deals, ...list.filter((d) => !deals.some((x) => x.product_id === d.product_id))]
+      : list;
+    dealOffset += list.length;
+    dealsLoaded = true;
+    renderDeals();
+    $("#loadMore").style.display = list.length === DEALS_PAGE ? "" : "none";
+  } catch (e) { console.error(e); }
+}
+
+/* ---------------- wiring ---------------- */
+$("#searchForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = $("#searchInput").value.trim();
+  hideSuggest();
+  if (q) location.href = "/search.html?q=" + encodeURIComponent(q);
+});
+$("#loadMore").addEventListener("click", () => loadDeals(true));
+$("#drawerClose").addEventListener("click", closeDrawer);
+$("#scrim").addEventListener("click", closeDrawer);
+addEventListener("keydown", (e) => e.key === "Escape" && closeDrawer());
+addEventListener("scroll", () => $("#nav").classList.toggle("scrolled", scrollY > 12), { passive: true });
+document.addEventListener("error", (e) => {
+  const t = e.target;
+  if (t instanceof HTMLImageElement && t.dataset.fallback) t.outerHTML = t.dataset.fallback;
+}, true);
+
+/* ---------------- search suggestions ---------------- */
+const suggestBox = $("#suggest");
+let suggestTimer = null, suggestItems = [], suggestIdx = -1;
+
+function hideSuggest() { suggestBox.hidden = true; suggestItems = []; suggestIdx = -1; }
+
+async function showSuggest(q) {
+  if (q.trim().length < 2) { hideSuggest(); return; }
+  try {
+    const list = await api(`/deals?limit=8&freshness_hours=${FRESH_H}&q=` + encodeURIComponent(q.trim()));
+    suggestItems = list; suggestIdx = -1;
+    if (!list.length) {
+      suggestBox.innerHTML = `<div class="sug-empty">No matching products in the catalogue yet.</div>`;
+      suggestBox.hidden = false;
+      return;
+    }
+    suggestBox.innerHTML = list.map((d, i) => {
+      const ini = esc(initials(d.brand || d.name));
+      const img = d.image_url
+        ? `<img src="${esc(d.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=ph>${ini}</span>'">`
+        : `<span class="ph">${ini}</span>`;
+      const stores = (d.store_slugs || []).length || d.offer_count || 0;
+      return `<div class="sug" data-i="${i}">${img}<div class="sn"><b>${esc(d.name)}</b><span>${esc(d.brand || "")} · ${stores} store${stores === 1 ? "" : "s"}</span></div><span class="sp">${d.price != null ? Number(d.price).toLocaleString("fr-MA", { maximumFractionDigits: 0 }) : "—"} <small>MAD</small></span></div>`;
+    }).join("");
+    suggestBox.hidden = false;
+    $$(".sug", suggestBox).forEach((el) =>
+      el.addEventListener("mousedown", (e) => { e.preventDefault(); pickSuggestion(+el.dataset.i); }));
+  } catch (e) { hideSuggest(); }
+}
+
+function pickSuggestion(i) {
+  const d = suggestItems[i];
+  if (!d) return;
+  hideSuggest();
+  location.href = "/search.html?q=" + encodeURIComponent(d.name);
+}
+
+$("#searchInput").addEventListener("input", () => {
+  clearTimeout(suggestTimer);
+  suggestTimer = setTimeout(() => showSuggest($("#searchInput").value), 220);
+});
+$("#searchInput").addEventListener("blur", () => setTimeout(hideSuggest, 150));
+$("#searchInput").addEventListener("keydown", (e) => {
+  if (suggestBox.hidden || !suggestItems.length) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    suggestIdx = (suggestIdx + (e.key === "ArrowDown" ? 1 : -1) + suggestItems.length) % suggestItems.length;
+    $$(".sug", suggestBox).forEach((el, i) => el.classList.toggle("on", i === suggestIdx));
+  } else if (e.key === "Enter" && suggestIdx >= 0) {
+    e.preventDefault(); pickSuggestion(suggestIdx);
+  } else if (e.key === "Escape") hideSuggest();
+});
+document.addEventListener("click", (e) => { if (!e.target.closest(".search")) hideSuggest(); });
+
+/* boot — single multi-store deals fetch; no fan-out, no lazy loading */
+loadStats(); loadRetailers(); loadDeals();
