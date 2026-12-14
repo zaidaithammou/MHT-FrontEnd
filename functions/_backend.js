@@ -105,6 +105,18 @@ export async function proxyToBackend(request, { path, method } = {}) {
     return new Response("Not found", { status: 404 });
   }
 
+  // Edge-cache public catalog GETs at Cloudflare. The cf.cacheEverything
+  // subrequest flag is ignored for Pages Functions (responses go out
+  // no-store), so we use the Cache API explicitly: repeat queries are
+  // answered at the edge in ~ms and SillyDev only sees one hit per
+  // query combo per PoP per 5 minutes.
+  const cacheable = isCacheable(target, m);
+  const cache = cacheable ? caches.default : null;
+  if (cache) {
+    const hit = await cache.match(request);
+    if (hit) return hit;
+  }
+
   const headers = new Headers(request.headers);
   headers.delete("host");
   headers.delete("content-length");
@@ -112,13 +124,6 @@ export async function proxyToBackend(request, { path, method } = {}) {
   const init = { method: m, headers, redirect: "manual" };
   if (m === "POST" || m === "PUT" || m === "PATCH") {
     init.body = await request.arrayBuffer();
-  }
-
-  // Edge-cache public catalog GETs at Cloudflare: cache for 5 minutes,
-  // serve stale while revalidating. Origin only sees the first hit per
-  // query combo per PoP.
-  if (isCacheable(target, m)) {
-    init.cf = { cacheEverything: true, cacheTtl: 300 };
   }
 
   let upstream;
@@ -133,8 +138,29 @@ export async function proxyToBackend(request, { path, method } = {}) {
     const v = upstream.headers.get(h);
     if (v) out.set(h, v);
   }
-  return new Response(upstream.body, {
-    status: upstream.status,
-    headers: out,
-  });
+
+  if (!cache || upstream.status !== 200) {
+    return new Response(upstream.body, {
+      status: upstream.status,
+      headers: out,
+    });
+  }
+
+  // Buffer once so the same body can go to the client and into the
+  // edge cache. Catalog payloads are small (largest ~100KB).
+  const body = await upstream.arrayBuffer();
+  const clientResp = new Response(body, { status: 200, headers: out });
+
+  const storeHeaders = new Headers(out);
+  storeHeaders.set("cache-control", "public, max-age=300");
+  storeHeaders.delete("age");
+  storeHeaders.delete("cf-cache-status");
+  const storable = new Response(body, { status: 200, headers: storeHeaders });
+  // put() is best-effort; a cache failure must never break the response.
+  try {
+    await cache.put(request, storable);
+  } catch {
+    /* edge cache unavailable - serve anyway */
+  }
+  return clientResp;
 }

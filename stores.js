@@ -27,7 +27,7 @@ function storeCard(r, i) {
   return `<article class="dcard" data-name="${esc(r.name.toLowerCase())}" data-kind="${esc(r.kind)}" data-status="${live ? "live" : status === "verified" ? "verified" : "soon"}">
     <div class="dl">
       <span class="mono" style="color:#ff0000">${initials(r.name)}</span>
-      <img src="/images/logos/${r.slug}.png" alt="${esc(r.name)}" loading="lazy" onerror="this.remove()">
+      <img src="/images/logos/${r.slug}.webp" alt="${esc(r.name)}" loading="lazy" onerror="this.remove()">
     </div>
     <div class="top">
       <div><div class="nm">${esc(r.name)}</div>

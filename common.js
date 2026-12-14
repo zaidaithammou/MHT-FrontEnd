@@ -106,14 +106,14 @@ function initials(name) {
 function logoImg(slug, cls = "") {
   const r = RETAILERS[slug];
   const name = r ? r.name : slug;
-  return `<img class="${cls}" src="/images/logos/${slug}.png" alt="${esc(name)}"
+  return `<img class="${cls}" src="/images/logos/${slug}.webp" alt="${esc(name)}"
     loading="lazy" onerror="this.remove()">`;
 }
 
 function storeBadge(slug) {
   const r = RETAILERS[slug];
   const name = r ? r.name : slug;
-  return `<i class="lgc sm" title="${esc(name)}"><img src="/images/logos/${slug}.png" alt="" loading="lazy" onerror="this.outerHTML='<span class=ini>${initials(name)}</span>'"></i>`;
+  return `<i class="lgc sm" title="${esc(name)}"><img src="/images/logos/${slug}.webp" alt="" loading="lazy" onerror="this.outerHTML='<span class=ini>${initials(name)}</span>'"></i>`;
 }
 
 /* ---------------- deal card ---------------- */
@@ -133,7 +133,7 @@ function dealCard(d) {
     const r = RETAILERS[sl];
     const ini = initials(r ? r.name : sl);
     return `<span class="lgc" title="${esc(r ? r.name : sl)}">
-      <img src="/images/logos/${sl}.png" alt="" loading="lazy" onerror="this.outerHTML='<span class=ini>${ini}</span>'">
+      <img src="/images/logos/${sl}.webp" alt="" loading="lazy" onerror="this.outerHTML='<span class=ini>${ini}</span>'">
     </span>`;
   }).join("");
   const more = slugs.length > 4 ? `<span class="lgc-more">+${slugs.length - 4}</span>` : "";
