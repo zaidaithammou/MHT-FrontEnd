@@ -36,5 +36,5 @@ The frontend expects a backend API at `/api/v1`. Either:
 ## Deploy
 
 Cloudflare Pages → Connect to Git → this repository. Root directory `/`,
-build output `.`, no build command. See the backend repo's
-`docs/DEPLOYMENT.md` for the full setup.
+build output `/`, no build command (Framework preset: None). See the
+backend repo's `docs/DEPLOYMENT.md` for the full setup.
