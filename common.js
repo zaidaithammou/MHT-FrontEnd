@@ -1,7 +1,8 @@
-/* MHT shared UI helpers - used by index, category and stores pages. */
+/* MHT shared UI helpers - used by index, category, search, builder and
+   stores pages. */
 /* Same-origin everywhere: the backend serves the frontend in local dev,
-   and Netlify proxies /api/* to the backend in production -
-   no cross-origin calls, no hardcoded hosting URLs. */
+   and Cloudflare Pages Functions proxy /api/* to the backend in
+   production - no cross-origin calls, no hardcoded hosting URLs. */
 const API = "/api/v1";
 /* Offer freshness window - widened so listings stay visible between scrapes. */
 const FRESH_H = 96;
@@ -65,7 +66,7 @@ const MONO_COLORS = ["#ff0000", "#1f0d0d", "#ff575d", "#d40000", "#3d0f0f", "#a8
 const STATUS_LABEL = { verified: "available" };
 const statusLabel = (s) => (s === "verified" ? "available" : "coming soon");
 const statusClass = (s) => (s === "verified" ? "verified" : "soon");
-const KIND_LABEL = { retailer: "Retailers", marketplace: "Marketplaces", second_hand: "Second-hand" };
+const KIND_LABEL = { retailer: "Retailer", marketplace: "Marketplace", second_hand: "Second-hand" };
 
 async function hydrateRetailers() {
   const list = await api("/retailers");

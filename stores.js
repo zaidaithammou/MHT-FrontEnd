@@ -1,20 +1,12 @@
-/* MHT - All Stores directory. Consumes /api/v1 public endpoints only. */
-const API = "/api/v1";
-const $ = (s, el = document) => el.querySelector(s);
-const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+/* MHT - All Stores directory. Consumes /api/v1 public endpoints only.
+   Shared helpers ($, $$, esc, api, initials, statusLabel, statusClass,
+   KIND_LABEL) come from common.js - do not redeclare them here. */
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
-  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/* Search normalization: "Next Level PC" must match the stored name
+   "NextLevel PC" - strip everything that is not a letter or digit. */
+const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-const KIND_LABEL = { retailer: "Retailer", marketplace: "Marketplace", second_hand: "Second-hand" };
-const statusLabel = (s) => (s === "verified" ? "available" : "coming soon");
-const statusClass = (s) => (s === "verified" ? "verified" : "soon");
-
-function initials(name) {
-  return name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
-}
-
-function storeCard(r, i) {
+function storeCard(r) {
   const status = r.integration_status || "verified";
   const live = status === "verified" && (r.listing_count || 0) > 0;
   const shown = live ? status : "coming_soon";
@@ -43,9 +35,9 @@ let filter = "all";
 let query = "";
 
 function render() {
-  const q = query.trim().toLowerCase();
+  const q = norm(query.trim());
   const list = retailers.filter((r) => {
-    if (q && !r.name.toLowerCase().includes(q)) return false;
+    if (q && !norm(r.name).includes(q)) return false;
     if (filter === "live") return r.integration_status === "verified" && (r.listing_count || 0) > 0;
     if (filter === "soon") return !(r.integration_status === "verified" && (r.listing_count || 0) > 0);
     if (filter !== "all" && r.kind !== filter) return false;
@@ -60,7 +52,7 @@ function render() {
 
 async function load() {
   try {
-    retailers = await (await fetch(API + "/retailers")).json();
+    retailers = await api("/retailers");
     render();
   } catch (e) {
     $("#storeGrid").innerHTML = `<div class="empty">Could not load stores.</div>`;
