@@ -80,6 +80,26 @@ function isCacheable(path, method) {
   return CACHEABLE_PREFIXES.some((p) => path === p || path.startsWith(p + "/"));
 }
 
+// Fresh/stale windows in seconds per route. Within `fresh` the edge entry is
+// served as-is. Between `fresh` and `stale` it is served immediately while a
+// background refresh replaces it (stale-while-revalidate). Past `stale` the
+// entry is treated as a miss and fetched synchronously.
+const ROUTE_TTLS = [
+  ["/api/v1/health", 30, 30],
+  ["/api/v1/deals", 900, 3600],
+  ["/api/v1/stats", 300, 1800],
+];
+const DEFAULT_TTL = { fresh: 300, stale: 1800 };
+
+function ttlFor(path) {
+  for (const [prefix, fresh, stale] of ROUTE_TTLS) {
+    if (path === prefix || path.startsWith(prefix + "/")) {
+      return { fresh, stale };
+    }
+  }
+  return DEFAULT_TTL;
+}
+
 export function isAllowed(path, method) {
   if (method === "GET" || method === "HEAD") {
     return READ_PREFIXES.some((p) => path === p || path.startsWith(p + "/"));
@@ -96,7 +116,7 @@ export function isAllowed(path, method) {
   return false;
 }
 
-export async function proxyToBackend(request, { path, method } = {}) {
+export async function proxyToBackend(request, { path, method } = {}, ctx) {
   const url = new URL(request.url);
   const target = path ?? url.pathname;
   const m = method ?? request.method.toUpperCase();
@@ -109,13 +129,53 @@ export async function proxyToBackend(request, { path, method } = {}) {
   // subrequest flag is ignored for Pages Functions (responses go out
   // no-store), so we use the Cache API explicitly: repeat queries are
   // answered at the edge in ~ms and SillyDev only sees one hit per
-  // query combo per PoP per 5 minutes.
+  // query combo per PoP per TTL window. Entries carry x-mht-fetched-at so
+  // we can distinguish fresh hits from stale ones and revalidate in the
+  // background via ctx.waitUntil.
   const cacheable = isCacheable(target, m);
   const cache = cacheable ? caches.default : null;
+  const ttl = cacheable ? ttlFor(target) : null;
   if (cache) {
     const hit = await cache.match(request);
-    if (hit) return hit;
+    if (hit) {
+      const fetchedAt = Number(hit.headers.get("x-mht-fetched-at") || 0);
+      const age = fetchedAt ? (Date.now() - fetchedAt) / 1000 : 0;
+      if (!fetchedAt || age < ttl.fresh) return hit;
+      if (age < ttl.stale && ctx && ctx.waitUntil) {
+        // Stale entry: serve it now, refresh once in the background.
+        // A short-lived marker key dedupes concurrent refreshes per PoP.
+        const sep = url.search ? "&" : "?";
+        const markerUrl = url.origin + url.pathname + url.search + sep + "__mht_refresh=1";
+        const marker = new Request(markerUrl);
+        const refreshing = await cache.match(marker).catch(() => null);
+        if (!refreshing) {
+          try {
+            await cache.put(
+              marker,
+              new Response("1", { headers: { "cache-control": "public, max-age=60" } })
+            );
+          } catch {
+            /* marker is best-effort */
+          }
+          ctx.waitUntil(
+            fetchAndStore(request, target, m, cache).catch(() => {})
+          );
+        }
+        return hit;
+      }
+      // Past the stale window: fall through and fetch synchronously.
+    }
   }
+
+  return fetchAndStore(request, target, m, cache);
+}
+
+// Fetch the upstream backend and, for cacheable GETs, buffer the body once
+// so the same bytes go to the client and into the edge cache. The stored
+// copy gets a long max-age (the stale ceiling) plus a fetch timestamp;
+// freshness is enforced by ttlFor() above, not by the browser.
+async function fetchAndStore(request, target, m, cache) {
+  const url = new URL(request.url);
 
   const headers = new Headers(request.headers);
   headers.delete("host");
@@ -149,10 +209,12 @@ export async function proxyToBackend(request, { path, method } = {}) {
   // Buffer once so the same body can go to the client and into the
   // edge cache. Catalog payloads are small (largest ~100KB).
   const body = await upstream.arrayBuffer();
+  const fetchedAt = Date.now();
+  out.set("x-mht-fetched-at", String(fetchedAt));
   const clientResp = new Response(body, { status: 200, headers: out });
 
   const storeHeaders = new Headers(out);
-  storeHeaders.set("cache-control", "public, max-age=300");
+  storeHeaders.set("cache-control", "public, max-age=86400");
   storeHeaders.delete("age");
   storeHeaders.delete("cf-cache-status");
   const storable = new Response(body, { status: 200, headers: storeHeaders });
