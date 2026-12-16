@@ -189,4 +189,8 @@ document.addEventListener("error", (e) => {
   if (t instanceof HTMLImageElement && t.dataset.fallback) t.outerHTML = t.dataset.fallback;
 }, true);
 
-hydrateRetailers().then(boot).catch(boot);
+/* Boot immediately: /deals no longer waits on /retailers. RETAILERS is
+   populated synchronously from localStorage when cached, otherwise the
+   background fetch lands well before the deals response does. */
+hydrateRetailers().catch(() => []);
+boot();

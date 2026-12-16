@@ -51,6 +51,9 @@ let deals = [];
 let dealsLoaded = false;
 let dealOffset = 0;
 const DEALS_PAGE = 24;
+/* Resolved once /retailers data is ready; deals fetch runs in parallel
+   and only the render waits, so store badges are correct on first paint. */
+let retailersReady = Promise.resolve();
 
 function renderDeals() {
   const grid = $("#dealGrid");
@@ -77,7 +80,7 @@ async function loadDeals(append = false) {
   const offset = append ? dealOffset : 0;
   try {
     const url = `/deals?limit=${DEALS_PAGE}&offset=${offset}&sort=relevance&freshness_hours=${FRESH_H}&min_stores=2`;
-    const list = await api(url);
+    const [list] = await Promise.all([api(url), retailersReady]);
     deals = append
       ? [...deals, ...list.filter((d) => !deals.some((x) => x.product_id === d.product_id))]
       : list;
@@ -159,5 +162,7 @@ $("#searchInput").addEventListener("keydown", (e) => {
 });
 document.addEventListener("click", (e) => { if (!e.target.closest(".search")) hideSuggest(); });
 
-/* boot - single multi-store deals fetch; no fan-out, no lazy loading */
+/* boot - stats, retailers and deals all fetch in parallel; the deals
+   grid renders as soon as both its own data and retailer names land. */
+retailersReady = hydrateRetailers().catch(() => []);
 loadStats(); loadRetailers(); loadDeals();

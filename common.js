@@ -68,10 +68,42 @@ const statusLabel = (s) => (s === "verified" ? "available" : "coming soon");
 const statusClass = (s) => (s === "verified" ? "verified" : "soon");
 const KIND_LABEL = { retailer: "Retailer", marketplace: "Marketplace", second_hand: "Second-hand" };
 
+/* Retailer list is small, slow-changing and needed by every page for
+   store badges/logos. Cache it in localStorage (15 min) and dedupe
+   concurrent fetches so page loads never serialize on /retailers. */
+const RETAILER_CACHE_KEY = "mht_retailers_v1";
+const RETAILER_CACHE_TTL = 15 * 60 * 1000;
+let _retailersInflight = null;
+
+function _readRetailerCache() {
+  try {
+    const raw = localStorage.getItem(RETAILER_CACHE_KEY);
+    if (!raw) return null;
+    const { t, list } = JSON.parse(raw);
+    return Array.isArray(list) && Date.now() - t < RETAILER_CACHE_TTL ? list : null;
+  } catch { return null; }
+}
+function _writeRetailerCache(list) {
+  try { localStorage.setItem(RETAILER_CACHE_KEY, JSON.stringify({ t: Date.now(), list })); } catch {}
+}
+function _fetchRetailers() {
+  if (!_retailersInflight) {
+    _retailersInflight = api("/retailers").then((list) => {
+      list.forEach((r) => { RETAILERS[r.slug] = r; });
+      _writeRetailerCache(list);
+      return list;
+    }).finally(() => { _retailersInflight = null; });
+  }
+  return _retailersInflight;
+}
 async function hydrateRetailers() {
-  const list = await api("/retailers");
-  list.forEach((r) => { RETAILERS[r.slug] = r; });
-  return list;
+  const cached = _readRetailerCache();
+  if (cached) {
+    cached.forEach((r) => { RETAILERS[r.slug] = r; });
+    _fetchRetailers().catch(() => {});
+    return cached;
+  }
+  return _fetchRetailers();
 }
 
 /* Brand display: prefer the component/machine maker, never the store.

@@ -52,7 +52,7 @@ function render() {
 
 async function load() {
   try {
-    retailers = await api("/retailers");
+    retailers = await hydrateRetailers();
     render();
   } catch (e) {
     $("#storeGrid").innerHTML = `<div class="empty">Could not load stores.</div>`;

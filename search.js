@@ -104,5 +104,6 @@ $("#searchTitle").textContent = query ? `Results for “${query}”` : "Search r
 const selEl = $("#dealSort");
 if (sort !== "relevance") selEl.value = sort;
 renderCategoryTiles($("#subNav"));
+hydrateRetailers().catch(() => []);
 applyQuery(query);
 if (window.MHT_SEO) MHT_SEO.apply();
