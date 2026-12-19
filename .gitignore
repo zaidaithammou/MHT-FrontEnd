@@ -15,3 +15,7 @@ dist/
 Thumbs.db
 .idea/
 .vscode/
+
+# Python bytecode (dev_proxy.py runs locally)
+__pycache__/
+*.pyc

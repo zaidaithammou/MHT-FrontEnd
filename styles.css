@@ -73,7 +73,13 @@ a{color:inherit;text-decoration:none}
 
 /* ---------- nav ---------- */
 .nav{position:fixed;top:0;left:0;right:0;z-index:100;transition:background .3s,box-shadow .3s,backdrop-filter .3s}
-.nav.scrolled{background:rgba(255,255,250,.82);backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line)}
+/* Scrolled state is owned by nav.js on every page. At .82 the deal cards and
+   category tiles underneath stayed readable through the menu on the search
+   and category pages, so the bar goes near-solid and the subnav strip fully
+   opaque once the page moves. */
+.nav.scrolled{background:rgba(255,255,250,.94);backdrop-filter:blur(18px) saturate(1.05);box-shadow:0 1px 0 var(--line)}
+.nav.scrolled .subnav{background:rgba(255,255,250,.97);backdrop-filter:none}
+.nav.scrolled .cat-dropbar{background:rgba(255,255,250,.97)}
 .nav-in{display:flex;align-items:center;gap:28px;height:76px;max-width:none}
 .logo{display:flex;align-items:center}
 .logo-img{height:40px;width:auto;display:block}
@@ -130,6 +136,22 @@ a{color:inherit;text-decoration:none}
 .b1{background:radial-gradient(circle at 30% 30%,var(--red-2),color-mix(in srgb,var(--red) 28%,#fff) 55%,transparent 72%);width:56vw;height:56vw;top:-20vw;right:-16vw}
 .b2{background:radial-gradient(circle,var(--lav),var(--lav-2) 55%,transparent 72%);opacity:.7;width:38vw;height:38vw;bottom:-14vw;left:-12vw;animation-delay:-5s;animation-duration:19s}
 .b3{background:radial-gradient(circle,var(--paper-2),transparent 70%);opacity:.9;width:24vw;height:24vw;top:-10vw;left:40vw;animation-delay:-9s;animation-duration:23s}
+
+/* Category pages carry the same red smoke as the homepage hero. The section
+   is its own stacking context (.products.cat-page{isolation:isolate}) and the
+   .hero-bg layer clips the blurred blobs to it, so they sit behind the deal
+   cards instead of bleeding over the nav or the footer. */
+.cat-smoke{pointer-events:none}
+/* Softer than the hero: the category heading and sort control sit in the
+   same corner as the red bloom, so it stays a wash rather than a spotlight. */
+.cat-smoke .b1{width:56vw;height:56vw;top:-28vw;right:-20vw;opacity:.6}
+.cat-smoke .b2{top:42vh;bottom:auto;left:-16vw;opacity:.4}
+.cat-smoke .b3{top:-8vw;left:44vw;opacity:.55}
+@media (max-width:900px){
+  .cat-smoke .b1{width:120vw;height:120vw;top:-48vw;right:-38vw;opacity:.6}
+  .cat-smoke .b2{top:30vh;opacity:.35}
+  .cat-smoke .b3{display:none}
+}
 
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
 .hero-copy{display:flex;flex-direction:column;gap:22px;min-width:0}
@@ -215,7 +237,9 @@ a{color:inherit;text-decoration:none}
 
 /* ---------- deals grid ---------- */
 .products{position:relative;padding:60px 0 100px}
-.products.cat-page{position:relative;padding-top:180px}
+/* isolation keeps the category smoke (negative z-index blobs) inside the
+   section, behind its own heading and cards. */
+.products.cat-page{position:relative;padding-top:180px;isolation:isolate}
 .cmp-tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .deal-sort{border:var(--hair);border-radius:999px;background:#fff;padding:9px 16px;font:inherit;font-size:13px;
   font-weight:600;color:var(--ink-2);cursor:pointer;font-family:inherit}
