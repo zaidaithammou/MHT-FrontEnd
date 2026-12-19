@@ -9,7 +9,7 @@
  * Pages project root alongside the static files.
  */
 
-export const BACKEND = "http://217.154.36.84.sslip.io:7857";
+export const BACKEND = "https://mht-api.zaid-aithammou.workers.dev";
 
 // Read-only catalog prefixes the storefront actually uses. A path matches
 // when it equals a prefix or sits below it (e.g. /api/v1/products/12/listings).
@@ -170,6 +170,50 @@ export async function proxyToBackend(request, { path, method } = {}, ctx) {
   return fetchAndStore(request, target, m, cache);
 }
 
+// Transient upstream failures (Worker cold start, dropped connection, a 502
+// from the edge) are worth another try: GET/HEAD are safe to replay and the
+// two builder compute POSTs are stateless calculations. Everything else gets
+// a single attempt, so a write can never be applied twice.
+const RETRY_ATTEMPTS = 3;
+const RETRY_DELAY_MS = 600;
+const RETRY_STATUS = new Set([500, 502, 503, 504]);
+const RETRY_POST_PATHS = new Set([
+  "/api/v1/builder/validate",
+  "/api/v1/builder/optimize",
+]);
+
+function isRetryable(target, m) {
+  if (m === "GET" || m === "HEAD") return true;
+  return m === "POST" && RETRY_POST_PATHS.has(target);
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Returns the upstream response, or null when every attempt failed (network
+// error, or a 5xx on the final attempt). Retries wait 600ms x attempt number.
+async function fetchUpstream(url, init, target, m) {
+  const attempts = isRetryable(target, m) ? RETRY_ATTEMPTS : 1;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    let upstream = null;
+    try {
+      upstream = await fetch(url, init);
+    } catch {
+      upstream = null;
+    }
+    if (upstream && !RETRY_STATUS.has(upstream.status)) return upstream;
+    // This attempt failed: release the socket before trying again.
+    if (upstream && upstream.body) {
+      try {
+        await upstream.body.cancel();
+      } catch {
+        /* body already consumed or cancelled */
+      }
+    }
+    if (attempt < attempts) await sleep(RETRY_DELAY_MS * attempt);
+  }
+  return null;
+}
+
 // Fetch the upstream backend and, for cacheable GETs, buffer the body once
 // so the same bytes go to the client and into the edge cache. The stored
 // copy gets a long max-age (the stale ceiling) plus a fetch timestamp;
@@ -186,10 +230,8 @@ async function fetchAndStore(request, target, m, cache) {
     init.body = await request.arrayBuffer();
   }
 
-  let upstream;
-  try {
-    upstream = await fetch(BACKEND + target + url.search, init);
-  } catch {
+  const upstream = await fetchUpstream(BACKEND + target + url.search, init, target, m);
+  if (!upstream) {
     return new Response("Bad gateway", { status: 502 });
   }
 
