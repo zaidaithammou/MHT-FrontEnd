@@ -24,8 +24,8 @@ function retailerCard(r, i) {
       <span class="mono" style="color:${fg}">${initials(r.name)}</span>
       ${logoImg(r.slug)}
     </div>
-    <div class="t"><div class="name">${esc(r.name)}</div>
-    <div class="meta"><span class="kind">${esc(r.kind)}</span>
+    <div class="t"><div class="name">${esc(r.name || prettySlug(r.slug))}</div>
+    <div class="meta"><span class="kind">${esc(KIND_LABEL[r.kind] || prettySlug(r.kind) || "Retailer")}</span>
     <span class="status ${statusClass(shown)}">${statusLabel(shown)}</span></div></div>
   </div>`;
 }
@@ -34,13 +34,36 @@ function renderSubnav() {
   renderCategoryTiles($("#subNav"));
 }
 
-async function loadRetailers() {
+function renderMarquee(list) {
+  const wrap = $(".marquee-wrap");
+  if (wrap) wrap.classList.remove("is-empty");
+  const html = list.map(retailerCard).join("");
+  $("#retailerMarquee").innerHTML = html + html;   // seamless loop
+}
+
+/* /retailers is the only request the store strip depends on. One retry
+   covers a cold backend or a dropped edge cache; after that we say so
+   instead of leaving a blank band under "Every Moroccan store". */
+function renderMarqueeFallback() {
+  const wrap = $(".marquee-wrap");
+  if (wrap) wrap.classList.add("is-empty");
+  $("#retailerMarquee").innerHTML =
+    `<div class="marquee-empty">Retailer list is refreshing right now. <a href="/stores.html">Browse all stores</a></div>`;
+}
+
+async function loadRetailers(attempt = 0) {
   try {
     const list = await hydrateRetailers();
-    const html = list.map(retailerCard).join("");
-    $("#retailerMarquee").innerHTML = html + html;   // seamless loop
-    renderSubnav();
-  } catch (e) { console.error(e); }
+    if (!list.length) throw new Error("/retailers returned no rows");
+    renderMarquee(list);
+  } catch (e) {
+    if (attempt < 1) {
+      setTimeout(() => loadRetailers(attempt + 1), 1200);
+      return;
+    }
+    console.error(e);
+    renderMarqueeFallback();
+  }
 }
 
 /* ---------------- deals ----------------
@@ -88,7 +111,16 @@ async function loadDeals(append = false) {
     dealsLoaded = true;
     renderDeals();
     $("#loadMore").style.display = list.length === DEALS_PAGE ? "" : "none";
-  } catch (e) { console.error(e); }
+  } catch (e) {
+    console.error(e);
+    /* Never leave the grid looping skeletons if the request fails. */
+    if (!append) {
+      dealsLoaded = true;
+      $("#dealGrid").innerHTML =
+        `<div class="empty">Could not load deals right now. Refresh in a moment, or browse the <a href="/stores.html">store directory</a>.</div>`;
+      $("#loadMore").style.display = "none";
+    }
+  }
 }
 
 /* ---------------- wiring ---------------- */
@@ -161,7 +193,17 @@ $("#searchInput").addEventListener("keydown", (e) => {
 });
 document.addEventListener("click", (e) => { if (!e.target.closest(".search")) hideSuggest(); });
 
-/* boot - stats, retailers and deals all fetch in parallel; the deals
-   grid renders as soon as both its own data and retailer names land. */
-retailersReady = hydrateRetailers().catch(() => []);
-loadStats(); loadRetailers(); loadDeals();
+/* boot - the category subnav is built from the static category table, so it
+   paints immediately and no longer waits on /retailers (it used to be
+   rendered from inside loadRetailers, which left the whole category menu
+   empty whenever that one request failed). Stats, retailers and deals then
+   load in parallel; the deals grid only waits for retailer names, capped so
+   a hanging /retailers can never hold the products back. */
+renderSubnav();
+loadStats();
+loadRetailers();
+retailersReady = Promise.race([
+  hydrateRetailers().catch(() => []),
+  new Promise((resolve) => setTimeout(() => resolve([]), 5000)),
+]);
+loadDeals();
