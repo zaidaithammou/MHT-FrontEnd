@@ -82,7 +82,7 @@ async function loadStats(attempt = 0) {
 }
 
 /* ---------------- retailers ---------------- */
-function retailerCard(r, i) {
+function retailerCard(r, i = 0) {
   const color = MONO_COLORS[i % MONO_COLORS.length];
   const fg = color === "#1f0d0d" || color === "#3d0f0f" ? "#fff" : color;
   const status = r.integration_status || "verified";
@@ -103,16 +103,51 @@ function renderSubnav() {
   renderCategoryTiles($("#subNav"));
 }
 
-function renderMarquee(list) {
-  const wrap = $(".marquee-wrap");
-  if (wrap) wrap.classList.remove("is-empty");
-  const html = list.map(retailerCard).join("");
-  $("#retailerMarquee").innerHTML = html + html;   // seamless loop
+/* One malformed retailer row used to throw out of .map() and blank the whole
+   strip, so cards are built one at a time and a bad row is skipped. */
+function retailerCardSafe(r, i) {
+  try {
+    return retailerCard(r, i);
+  } catch (e) {
+    console.warn("MHT: skipped a retailer card", r, e);
+    return "";
+  }
 }
 
-/* /retailers is the only request the store strip depends on. One retry
-   covers a cold backend or a dropped edge cache; after that we say so
-   instead of leaving a blank band under "Every Moroccan store". */
+function marqueeHasCards() {
+  const el = $("#retailerMarquee");
+  return !!(el && el.querySelector(".store-card"));
+}
+
+function renderMarquee(list) {
+  const rows = (list || []).filter(Boolean);
+  const html = rows.map(retailerCardSafe).join("");
+  if (!html) return false;
+  const wrap = $(".marquee-wrap");
+  if (wrap) wrap.classList.remove("is-empty");
+  $("#retailerMarquee").innerHTML = html + html;   // seamless loop
+  return true;
+}
+
+/* Last resort for the store strip. The deals payload names the shops that
+   stock each product, and their logos ship with the site, so the wall can be
+   rebuilt from slugs already on the page when /retailers is unavailable
+   instead of disappearing behind a note. */
+function retailerRowsFromDeals() {
+  const seen = new Map();
+  (deals || []).forEach((d) => storeSlugs(d).forEach((slug) => {
+    if (seen.has(slug)) return;
+    seen.set(slug, {
+      slug,
+      name: prettySlug(slug),
+      kind: /market|facebook|avito|jual/i.test(slug) ? "marketplace" : "retailer",
+      integration_status: "verified",
+      listing_count: 1,
+    });
+  }));
+  return [...seen.values()];
+}
+
 function renderMarqueeFallback() {
   const wrap = $(".marquee-wrap");
   if (wrap) wrap.classList.add("is-empty");
@@ -120,19 +155,26 @@ function renderMarqueeFallback() {
     `<div class="marquee-empty">Retailer list is refreshing right now. <a href="/stores.html">Browse all stores</a></div>`;
 }
 
+/* Draw the strip from whatever we can get, in order of preference:
+   live /retailers list, then the shops named by the deals on the page. */
+function paintMarquee(list) {
+  if (renderMarquee(list)) return true;
+  return renderMarquee(retailerRowsFromDeals());
+}
+
 async function loadRetailers(attempt = 0) {
   try {
     const list = await hydrateRetailers();
     if (!list.length) throw new Error("/retailers returned no rows");
-    renderMarquee(list);
+    paintMarquee(list);
     paintRetailerCountFallback();
   } catch (e) {
-    if (attempt < 1) {
-      setTimeout(() => loadRetailers(attempt + 1), 1200);
+    if (attempt < 2) {
+      setTimeout(() => loadRetailers(attempt + 1), 1000 + attempt * 1000);
       return;
     }
-    console.error(e);
-    renderMarqueeFallback();
+    console.warn("MHT: /api/v1/retailers unavailable, rebuilding the strip from live deals", e);
+    if (!paintMarquee([]) && !marqueeHasCards()) renderMarqueeFallback();
   }
 }
 
@@ -180,6 +222,9 @@ async function loadDeals(append = false) {
     dealOffset += list.length;
     dealsLoaded = true;
     renderDeals();
+    /* /retailers may still be retrying: keep the store wall populated from
+       the shops named by these deals rather than leaving it empty. */
+    if (!marqueeHasCards()) paintMarquee([]);
     $("#loadMore").style.display = list.length === DEALS_PAGE ? "" : "none";
   } catch (e) {
     console.error(e);
