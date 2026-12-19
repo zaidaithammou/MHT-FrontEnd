@@ -1,15 +1,84 @@
 /* MHT storefront - consumes /api/v1 public endpoints only.
    Shared helpers live in common.js, category defs in categories.js. */
 
-/* ---------------- stats ---------------- */
-async function loadStats() {
+/* ---------------- stats ----------------
+   Four counters filled from /api/v1/stats. The endpoint has answered with
+   flat keys, wrapped values and numeric strings at different times, and a
+   failed request used to leave the "-" placeholders behind a silent catch,
+   so the section just looked empty. Look numbers up by alias, walk one level
+   into wrappers, retry once, and log when it really fails. */
+const STAT_ALIASES = {
+  retailers: ["retailers", "retailer_count", "total_retailers", "stores", "store_count", "sources", "marketplaces"],
+  products: ["products", "product_count", "total_products", "catalog", "catalog_size"],
+  observations: ["observations", "price_observations", "observation_count", "total_observations", "prices", "price_points"],
+  events: ["events", "price_events", "event_count", "total_events", "drops", "price_drops", "alerts"],
+};
+
+/* Flatten {counts:{...}} / {total_retailers: 12} style payloads into one
+   lookup keyed by letters only, so "total_retailers", "totalRetailers" and
+   "Retailers" all land on the same slot. Arrays count as their length. */
+function flattenStats(value, out = {}, depth = 0) {
+  if (!value || typeof value !== "object" || depth > 2) return out;
+  for (const [k, v] of Object.entries(value)) {
+    const key = String(k).toLowerCase().replace(/[^a-z]/g, "");
+    if (!key) continue;
+    if (Array.isArray(v)) { if (!(key in out)) out[key] = v.length; continue; }
+    if (v && typeof v === "object") { flattenStats(v, out, depth + 1); continue; }
+    if (!(key in out)) out[key] = v;
+  }
+  return out;
+}
+
+function statValue(stats, name) {
+  const flat = flattenStats(stats);
+  for (const alias of STAT_ALIASES[name] || [name]) {
+    const key = alias.toLowerCase().replace(/[^a-z]/g, "");
+    if (!(key in flat)) continue;
+    const raw = flat[key];
+    const n = typeof raw === "number" ? raw : Number(String(raw).replace(/[^\d.-]/g, ""));
+    if (Number.isFinite(n)) return n;
+  }
+  return null;
+}
+
+function paintStats(stats) {
+  let filled = 0;
+  $$("[data-stat]").forEach((el) => {
+    const n = statValue(stats, el.dataset.stat);
+    if (n == null) return;
+    el.textContent = n.toLocaleString("fr-MA");
+    el.dataset.filled = "1";
+    filled += 1;
+  });
+  return filled;
+}
+
+/* /stats is the only source of four numbers, but the retailer count is known
+   locally as soon as the retailer list lands: use it rather than leaving a
+   dash when the counters endpoint is down. */
+function paintRetailerCountFallback() {
+  const el = document.querySelector('[data-stat="retailers"]');
+  const n = Object.keys(RETAILERS).length;
+  if (el && !el.dataset.filled && n) {
+    el.textContent = n.toLocaleString("fr-MA");
+    el.dataset.filled = "1";
+  }
+}
+
+async function loadStats(attempt = 0) {
   try {
-    const s = await api("/stats");
-    $$("[data-stat]").forEach((el) => {
-      const k = el.dataset.stat;
-      el.textContent = (s[k] ?? 0).toLocaleString("fr-MA");
-    });
-  } catch { /* stats are decorative */ }
+    const stats = await api("/stats");
+    if (!paintStats(stats)) {
+      console.warn("MHT: /api/v1/stats returned no recognisable counters", stats);
+    }
+  } catch (e) {
+    if (attempt < 1) {
+      setTimeout(() => loadStats(attempt + 1), 1200);
+      return;
+    }
+    console.warn("MHT: /api/v1/stats unavailable, counters left as placeholders", e);
+  }
+  paintRetailerCountFallback();
 }
 
 /* ---------------- retailers ---------------- */
@@ -56,6 +125,7 @@ async function loadRetailers(attempt = 0) {
     const list = await hydrateRetailers();
     if (!list.length) throw new Error("/retailers returned no rows");
     renderMarquee(list);
+    paintRetailerCountFallback();
   } catch (e) {
     if (attempt < 1) {
       setTimeout(() => loadRetailers(attempt + 1), 1200);
@@ -199,11 +269,22 @@ document.addEventListener("click", (e) => { if (!e.target.closest(".search")) hi
    empty whenever that one request failed). Stats, retailers and deals then
    load in parallel; the deals grid only waits for retailer names, capped so
    a hanging /retailers can never hold the products back. */
-renderSubnav();
-loadStats();
-loadRetailers();
+const boot = (label, fn) => {
+  try {
+    const pending = fn();
+    if (pending && typeof pending.catch === "function") {
+      pending.catch((e) => console.error(`MHT: ${label} failed`, e));
+    }
+  } catch (e) {
+    console.error(`MHT: ${label} failed`, e);
+  }
+};
+
+boot("category subnav", renderSubnav);
+boot("stats", loadStats);
+boot("retailers", loadRetailers);
 retailersReady = Promise.race([
   hydrateRetailers().catch(() => []),
   new Promise((resolve) => setTimeout(() => resolve([]), 5000)),
 ]);
-loadDeals();
+boot("deals", loadDeals);
