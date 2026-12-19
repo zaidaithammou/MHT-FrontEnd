@@ -62,6 +62,42 @@ function timeAgo(iso) {
 
 /* ---------------- retailers ---------------- */
 const RETAILERS = {};   // slug -> retailer record
+
+/* Retailer payloads ship both as a bare array and as a wrapped object.
+   A shape mismatch used to throw inside hydrateRetailers, which took the
+   homepage retailer section down with it - normalize once, here. */
+function normalizeRetailers(payload) {
+  if (Array.isArray(payload)) return payload.filter((r) => r && (r.slug || r.name));
+  if (!payload || typeof payload !== "object") return [];
+  for (const key of ["retailers", "items", "results", "data"]) {
+    if (Array.isArray(payload[key])) return payload[key].filter((r) => r && (r.slug || r.name));
+  }
+  const rows = Object.values(payload);
+  return rows.length && rows.every((r) => r && typeof r === "object" && (r.slug || r.name))
+    ? rows
+    : [];
+}
+
+/* Display name from a slug when no retailer record has loaded yet, so cards
+   read "TechSpace" instead of "techspace" while /retailers is in flight. */
+function prettySlug(slug) {
+  return String(slug || "")
+    .replace(/[-_]+/g, " ")
+    .replace(/\.(ma|com|fr|net)$/i, "")
+    .replace(/\b[a-z]/g, (c) => c.toUpperCase())
+    .trim();
+}
+const retailerName = (slug) => (RETAILERS[slug] && RETAILERS[slug].name) || prettySlug(slug) || "Retailer";
+
+/* Deals carry store_slugs on the multi-store compare endpoint, but a single
+   offer only has retailer_slug; accept both plus array-shaped variants. */
+function storeSlugs(d) {
+  const raw = d.store_slugs || d.retailer_slugs ||
+    (Array.isArray(d.stores) ? d.stores.map((s) => (typeof s === "string" ? s : s && s.slug)) : null) ||
+    [d.retailer_slug];
+  return [...new Set((Array.isArray(raw) ? raw : []).filter(Boolean))];
+}
+
 const MONO_COLORS = ["#ff0000", "#1f0d0d", "#ff575d", "#d40000", "#3d0f0f", "#a80000"];
 const STATUS_LABEL = { verified: "available" };
 const statusLabel = (s) => (s === "verified" ? "available" : "coming soon");
@@ -80,7 +116,8 @@ function _readRetailerCache() {
     const raw = localStorage.getItem(RETAILER_CACHE_KEY);
     if (!raw) return null;
     const { t, list } = JSON.parse(raw);
-    return Array.isArray(list) && Date.now() - t < RETAILER_CACHE_TTL ? list : null;
+    const rows = normalizeRetailers(list);
+    return rows.length && Date.now() - t < RETAILER_CACHE_TTL ? rows : null;
   } catch { return null; }
 }
 function _writeRetailerCache(list) {
@@ -88,7 +125,9 @@ function _writeRetailerCache(list) {
 }
 function _fetchRetailers() {
   if (!_retailersInflight) {
-    _retailersInflight = api("/retailers").then((list) => {
+    _retailersInflight = api("/retailers").then((payload) => {
+      const list = normalizeRetailers(payload);
+      if (!list.length) throw new Error("/retailers returned no usable rows");
       list.forEach((r) => { RETAILERS[r.slug] = r; });
       _writeRetailerCache(list);
       return list;
@@ -137,15 +176,13 @@ function initials(name) {
 }
 
 function logoImg(slug, cls = "") {
-  const r = RETAILERS[slug];
-  const name = r ? r.name : slug;
+  const name = retailerName(slug);
   return `<img class="${cls}" src="/images/logos/${slug}.webp" alt="${esc(name)}"
     loading="lazy" onerror="this.remove()">`;
 }
 
 function storeBadge(slug) {
-  const r = RETAILERS[slug];
-  const name = r ? r.name : slug;
+  const name = retailerName(slug);
   return `<i class="lgc sm" title="${esc(name)}"><img src="/images/logos/${slug}.webp" alt="" loading="lazy" onerror="this.outerHTML='<span class=ini>${initials(name)}</span>'"></i>`;
 }
 
@@ -160,22 +197,28 @@ function dealCard(d) {
   const img = d.image_url
     ? `<img src="${esc(d.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fallback="${esc(ph)}">`
     : ph;
-  const slugs = d.store_slugs || [d.retailer_slug].filter(Boolean);
-  const names = slugs.map((sl) => (RETAILERS[sl] ? RETAILERS[sl].name : sl));
+  const slugs = storeSlugs(d);
+  const names = slugs.map(retailerName);
   const circles = slugs.slice(0, 4).map((sl) => {
-    const r = RETAILERS[sl];
-    const ini = initials(r ? r.name : sl);
-    return `<span class="lgc" title="${esc(r ? r.name : sl)}">
+    const name = retailerName(sl);
+    const ini = initials(name);
+    return `<span class="lgc" title="${esc(name)}">
       <img src="/images/logos/${sl}.webp" alt="" loading="lazy" onerror="this.outerHTML='<span class=ini>${ini}</span>'">
     </span>`;
   }).join("");
   const more = slugs.length > 4 ? `<span class="lgc-more">+${slugs.length - 4}</span>` : "";
+  /* No badges in the payload: say how many shops stock it instead of
+     leaving an empty row under the price. */
+  const shopCount = d.offer_count > 0
+    ? `<span class="store-count">${d.offer_count} shop${d.offer_count === 1 ? "" : "s"}</span>`
+    : "";
+  const storeCell = circles ? `${circles}${more}` : shopCount;
   return `<article class="pcard" data-pid="${d.product_id}">
     <div class="img">${drop}${img}</div>
     <div class="brand">${esc(brandOf(d))}</div>
     <div class="nm" title="${esc(d.name)}">${esc(d.name)}</div>
     <div class="pr"><b>${d.price != null ? Number(d.price).toLocaleString("fr-MA", {maximumFractionDigits: 0}) : "\u2014"}</b><span class="cur">${esc(d.currency || "MAD")}</span></div>
-    <div class="ret"><span class="stores-l" title="${esc(names.join(", "))}">${circles}${more}</span><span class="go">Compare →</span></div>
+    <div class="ret"><span class="stores-l" title="${esc(names.join(", "))}">${storeCell}</span><span class="go">Compare →</span></div>
   </article>`;
 }
 
