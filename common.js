@@ -171,8 +171,11 @@ function brandOf(d) {
   return "Hardware";
 }
 
+/* Tolerates a missing/blank name: one nameless retailer row used to throw
+   here and take the whole homepage store strip down with it. */
 function initials(name) {
-  return name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  const words = String(name == null ? "" : name).trim().split(/\s+/).filter(Boolean);
+  return words.length ? words.map((w) => w[0]).slice(0, 2).join("").toUpperCase() : "?";
 }
 
 function logoImg(slug, cls = "") {
