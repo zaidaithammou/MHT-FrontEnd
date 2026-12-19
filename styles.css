@@ -22,7 +22,12 @@
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
+/* In-page anchors (#how, #faq, #deals) have to clear the fixed header, which
+   is the 76px bar plus the category subnav under it. nav.js measures the real
+   height into --head-h (it grows while a category dropbar is open and shrinks
+   on phones), so anchors land below the whole menu instead of under it. The
+   180px fallback is the desktop height if the script never runs. */
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--head-h,180px) + 14px)}
 /* The page is a full-height column: main takes all the slack, so the footer
    is always pinned to the bottom of the viewport. Pages with little content
    (search with no query, no matches, legal pages) used to end mid-screen and
