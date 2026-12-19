@@ -786,4 +786,3 @@ load();
     renderAll();
   }
 })();
-addEventListener("scroll", () => $("#nav").classList.toggle("scrolled", scrollY > 12), { passive: true });

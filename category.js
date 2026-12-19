@@ -183,7 +183,6 @@ $("#loadMore").addEventListener("click", () => load(true));
 $("#drawerClose").addEventListener("click", closeDrawer);
 $("#scrim").addEventListener("click", closeDrawer);
 addEventListener("keydown", (e) => e.key === "Escape" && closeDrawer());
-addEventListener("scroll", () => $("#nav").classList.toggle("scrolled", scrollY > 12), { passive: true });
 document.addEventListener("error", (e) => {
   const t = e.target;
   if (t instanceof HTMLImageElement && t.dataset.fallback) t.outerHTML = t.dataset.fallback;

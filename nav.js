@@ -78,9 +78,24 @@
     acts.prepend(burger);
   }
 
+  /* Sticky nav state, owned by nav.js so every page gets it. The bar sits
+     transparent over the top of the page and only turns into a solid glass
+     panel once the page scrolls, otherwise cards and category tiles read
+     straight through the menu on pages long enough to scroll (search,
+     category, stores). */
+  function initScrollState() {
+    const nav = document.getElementById("nav");
+    if (!nav) return;
+    const sync = () => nav.classList.toggle("scrolled", scrollY > 12);
+    addEventListener("scroll", sync, { passive: true });
+    sync();
+  }
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
+    document.addEventListener("DOMContentLoaded", initScrollState);
   } else {
     init();
+    initScrollState();
   }
 })();
