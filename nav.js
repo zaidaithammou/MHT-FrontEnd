@@ -91,11 +91,45 @@
     sync();
   }
 
+  /* Feed the real header height to CSS (--head-h) so in-page anchors clear
+     both the nav bar and the category subnav beneath it. The header is fixed,
+     so without this "How it works" and "FAQ" scroll the section title to the
+     very top of the viewport and the menu ends up sitting on top of it. The
+     subnav is rendered by categories.js after this file runs, and the dropbar
+     changes the height again, so we observe the element instead of measuring
+     once. */
+  function initHeadOffset() {
+    const nav = document.getElementById("nav");
+    if (!nav) return;
+    const root = document.documentElement;
+    const apply = () => {
+      const h = Math.round(nav.getBoundingClientRect().height);
+      if (h) root.style.setProperty("--head-h", h + "px");
+    };
+    apply();
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(apply).observe(nav);
+    } else {
+      addEventListener("resize", apply, { passive: true });
+    }
+    /* Cross-page links (/#how from a category page) jump while the subnav is
+       still unrendered, so realign once every resource is in place. */
+    if (location.hash) {
+      addEventListener("load", () => {
+        let target = null;
+        try { target = document.querySelector(location.hash); } catch (e) {}
+        if (target) target.scrollIntoView({ behavior: "instant", block: "start" });
+      }, { once: true });
+    }
+  }
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
     document.addEventListener("DOMContentLoaded", initScrollState);
+    document.addEventListener("DOMContentLoaded", initHeadOffset);
   } else {
     init();
     initScrollState();
+    initHeadOffset();
   }
 })();
