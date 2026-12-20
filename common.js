@@ -290,3 +290,24 @@ function closeDrawer() {
   $("#scrim").classList.remove("on");
   $("#drawer").classList.remove("on");
 }
+
+/* Broken-image fallback, page-independent: dealCard() emits data-fallback
+   markup instead of an inline onerror so the placeholder HTML lives in
+   one place. Pages used to register their own capture listener
+   (app.js, category.js) and search.html shipped with none - broken
+   retailer images stayed broken on search. One listener here covers
+   every page; the sweep catches images that failed before this script
+   ran. */
+document.addEventListener("error", (e) => {
+  const t = e.target;
+  if (t instanceof HTMLImageElement && t.dataset.fallback) t.outerHTML = t.dataset.fallback;
+}, true);
+{
+  const sweep = () =>
+    document.querySelectorAll("img[data-fallback]").forEach((im) => {
+      if (im.complete && im.naturalWidth === 0) im.outerHTML = im.dataset.fallback;
+    });
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", sweep, { once: true });
+  else sweep();
+}
