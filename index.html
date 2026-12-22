@@ -6,13 +6,13 @@
 <title>MHT: Compare PC Hardware Prices in Morocco | GPUs, CPUs, RAM, Laptops</title>
 <meta name="description" content="Compare GPU, CPU, motherboard, RAM, SSD, laptop and gaming PC prices across Moroccan retailers and marketplaces. Live price comparison, drop alerts and restock tracking. Discord notifications coming soon.">
 <meta name="keywords" content="prix maroc, hardware maroc, gpu prix, cpu maroc, pc gamer prix, comparaison prix informatique, price tracker morocco">
-<link rel="stylesheet" href="/fonts.css?v=1">
+<link rel="stylesheet" href="/fonts.css?v=2">
 <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/styles.css?v=69">
+<link rel="stylesheet" href="/styles.css?v=71">
 </head>
 <body>
 
@@ -25,13 +25,13 @@
     </a>
     <nav class="nav-links">
       <a href="#deals">Deals</a>
-      <a href="/stores.html">Stores</a>
-      <a href="/search.html">Search</a>
+      <a href="/stores">Stores</a>
+      <a href="/search">Search</a>
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
     </nav>
     <div class="nav-acts">
-      <a class="btn sm" href="/builder.html"><span>Build your setup</span> <span class="arrow">→</span></a>
+      <a class="btn sm" href="/builder"><span>Build your setup</span> <span class="arrow">→</span></a>
     </div>
   </div>
   <div class="subnav"><div class="subnav-in" id="subNav"></div></div>
@@ -109,7 +109,7 @@
       <div class="step">
         <span class="num">01</span>
         <h3>We track <em>every</em> retailer</h3>
-        <p>23 Moroccan hardware stores and marketplaces (PCs, components, peripherals) scraped continuously with verified adapters.</p>
+        <p>20+ Moroccan hardware stores and marketplaces (PCs, components, peripherals) scraped continuously with verified adapters, normalized into one catalogue.</p>
       </div>
       <div class="step">
         <span class="num">02</span>
@@ -178,8 +178,8 @@
     </div>
     <div class="faq-list">
       <details open><summary>What is MHT?</summary><p>A price-monitoring platform for Moroccan computer hardware. It scrapes approved retailers and marketplaces, normalizes prices, detects changes, and notifies you, primarily via Discord through n8n.</p></details>
-      <details><summary>Which stores are tracked?</summary><p>23 canonical sources: PCStore, Duga, Workstation, Africa Gaming, CasaConfig, Inmedia, Osaka, Link Solutions, Setup Game, TechSpace, AgaGaming, Maydan, Gamer Store Maroc, UltraPC, NextLevel PC, ProGear, PC Gamer, PC Gamer Casa, GamingZone, Iris.ma, plus Marjane Mall, Electroplanet and Facebook Marketplace (limited/blocked, documented in the source audit).</p></details>
-      <details><summary>How fresh is the data?</summary><p>Listings are re-scraped on per-source schedules. Only offers seen within 48 hours and explicitly marked in-stock appear as purchasable. Stale and out-of-stock offers are excluded but preserved in history.</p></details>
+      <details><summary>Which stores are tracked?</summary><p>20+ verified sources: PCStore, Duga, Workstation, Africa Gaming, CasaConfig, Inmedia, Osaka, Link Solutions, Setup Game, TechSpace, AgaGaming, Maydan, Gamer Store Maroc, UltraPC, NextLevel PC, ProGear, PC Gamer, PC Gamer Casa, GamingZone, Iris.ma, plus marketplaces like Marjane Mall and Electroplanet (limited/blocked sources are documented in the <a href="/methodology">methodology</a>).</p></details>
+      <details><summary>How fresh is the data?</summary><p>Listings are re-scraped on per-source schedules. Only offers seen within 96 hours and explicitly marked in-stock appear as purchasable. Stale and out-of-stock offers are excluded from "current price" but preserved in price history. Every offer shows when it was last checked.</p></details>
       <details><summary>How do alerts work?</summary><p>Create an account, link your Discord ID, verify it, then add watchlist items, alert rules or a saved-build price watch. The backend fans events out to your deliveries (subscribed types, minimum % change, quiet hours) and n8n delivers the Discord message. Discord delivery is currently being finalized and marked as coming soon.</p></details>
       <details><summary>Is this affiliated with the retailers?</summary><p>No. It's an independent monitoring project. Prices are collected transparently via public pages and APIs; Cloudflare-protected sources are documented rather than bypassed.</p></details>
     </div>
@@ -205,7 +205,11 @@
     </div>
     <div class="foot-col">
       <b>Platform</b>
-      <a href="#deals">Deals</a><a href="/stores.html">Stores</a><a href="#how">How it works</a><a href="#faq">FAQ</a>
+      <a href="#deals">Deals</a><a href="/stores">Stores</a><a href="#how">How it works</a><a href="#faq">FAQ</a>
+    </div>
+    <div class="foot-col">
+      <b>Learn</b>
+      <a href="/about">About</a><a href="/methodology">Methodology</a><a href="/guides">Guides</a><a href="/contact">Contact</a>
     </div>
     <div class="foot-col">
       <b>Developers</b>
@@ -217,12 +221,12 @@
     </div>
     <div class="foot-col">
       <b>Legal</b>
-      <a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a>
+      <a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a>
     </div>
   </div>
   <div class="wrap foot-base">
     <span>© 2026 MHT. Independent project, not affiliated with listed retailers.</span>
-    <span>FastAPI · SQLAlchemy · SQLite · n8n · Discord</span>
+    <span>Cloudflare Pages · Workers · Neon PostgreSQL</span>
   </div>
 </footer>
 
@@ -233,12 +237,12 @@
   <div id="drawerBody"><div class="skeleton"></div><div class="skeleton"></div></div>
 </aside>
 
-<script src="/seo.js?v=39"></script>
-<script src="/common.js?v=49"></script>
-<script src="/categories.js?v=40"></script>
-<script src="/nav.js?v=43"></script>
-<script src="/app.js?v=49"></script>
-<script src="/ads.js?v=39"></script>
-<script src="/cookies.js?v=39"></script>
+<script src="/seo.js?v=40"></script>
+<script src="/common.js?v=51"></script>
+<script src="/categories.js?v=41"></script>
+<script src="/nav.js?v=45"></script>
+<script src="/app.js?v=50"></script>
+<script src="/ads.js?v=42"></script>
+<script src="/cookies.js?v=40"></script>
 </body>
 </html>

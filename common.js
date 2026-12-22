@@ -191,11 +191,19 @@ function storeBadge(slug) {
 
 /* ---------------- deal card ---------------- */
 function dealCard(d) {
+  /* Two different signals, labelled differently on purpose:
+     - drop_pct is an observed price change between the two latest
+       scraped observations (verified by MHT data);
+     - on_sale/regular_price is the retailer's own claimed discount,
+       shown as "Promo" so it is never mistaken for a verified drop. */
   const salePct = d.on_sale && d.regular_price && d.price
     ? Math.round((1 - d.price / d.regular_price) * 100) : null;
   const dropPct = d.drop_pct != null && d.drop_pct < 0 ? Math.abs(d.drop_pct) : null;
-  const badgePct = salePct || dropPct;
-  const drop = badgePct ? `<span class="off">−${badgePct.toFixed(0)}%</span>` : "";
+  const drop = dropPct
+    ? `<span class="off" title="Observed price drop between the two latest checks">−${dropPct.toFixed(0)}%</span>`
+    : salePct
+      ? `<span class="off promo" title="Retailer-listed promotion, not a verified price drop">Promo</span>`
+      : "";
   const ph = `<span class="ph" style="font-size:34px">${esc(initials(d.brand || d.name))}</span>`;
   const img = d.image_url
     ? `<img src="${esc(d.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fallback="${esc(ph)}">`
@@ -221,7 +229,7 @@ function dealCard(d) {
     <div class="brand">${esc(brandOf(d))}</div>
     <div class="nm" title="${esc(d.name)}">${esc(d.name)}</div>
     <div class="pr"><b>${d.price != null ? Number(d.price).toLocaleString("fr-MA", {maximumFractionDigits: 0}) : "\u2014"}</b><span class="cur">${esc(d.currency || "MAD")}</span></div>
-    <div class="ret"><span class="stores-l" title="${esc(names.join(", "))}">${storeCell}</span><span class="go">Compare →</span></div>
+    <div class="ret"><span class="stores-l" title="${esc(names.join(", "))}">${storeCell}</span><a class="go lk" href="/product?id=${d.product_id}" onclick="event.stopPropagation()">Details</a><span class="go">Compare →</span></div>
   </article>`;
 }
 
@@ -277,6 +285,7 @@ async function openDrawer(productId) {
         }).join("")}
       </div>
       ${best && best.url ? `<a class="d-link" href="${esc(best.url)}" target="_blank" rel="noopener">Visit cheapest retailer ↗</a>` : ""}
+      <a class="d-link" href="/product?id=${productId}">Open full product page →</a>
       <div class="d-note">In-stock offers seen within ${FRESH_H}h are shown. Historical prices remain available via the API.</div>
       ${(() => { const rows = specRows(prod); return rows.length ? `<div class="spec-sheet">
         <span class="kicker">Specifications</span>

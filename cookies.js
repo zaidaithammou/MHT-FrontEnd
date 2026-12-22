@@ -14,7 +14,7 @@
   bar.setAttribute("aria-label", "Cookie consent");
   bar.innerHTML = `
     <p>We use cookies, including Google AdSense cookies, to serve ads and
-    improve the site. See our <a href="/privacy.html">privacy policy</a>.</p>
+    improve the site. See our <a href="/privacy">privacy policy</a>.</p>
     <div class="cookie-acts">
       <button class="btn sm" id="cookieAccept"><span>Accept</span></button>
       <button class="btn ghost sm" id="cookieDecline"><span>Essential only</span></button>

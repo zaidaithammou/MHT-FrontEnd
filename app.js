@@ -152,7 +152,7 @@ function renderMarqueeFallback() {
   const wrap = $(".marquee-wrap");
   if (wrap) wrap.classList.add("is-empty");
   $("#retailerMarquee").innerHTML =
-    `<div class="marquee-empty">Retailer list is refreshing right now. <a href="/stores.html">Browse all stores</a></div>`;
+    `<div class="marquee-empty">Retailer list is refreshing right now. <a href="/stores">Browse all stores</a></div>`;
 }
 
 /* Draw the strip from whatever we can get, in order of preference:
@@ -232,7 +232,7 @@ async function loadDeals(append = false) {
     if (!append) {
       dealsLoaded = true;
       $("#dealGrid").innerHTML =
-        `<div class="empty">Could not load deals right now. Refresh in a moment, or browse the <a href="/stores.html">store directory</a>.</div>`;
+        `<div class="empty">Could not load deals right now. Refresh in a moment, or browse the <a href="/stores">store directory</a>.</div>`;
       $("#loadMore").style.display = "none";
     }
   }
@@ -243,7 +243,7 @@ $("#searchForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const q = $("#searchInput").value.trim();
   hideSuggest();
-  if (q) location.href = "/search.html?q=" + encodeURIComponent(q);
+  if (q) location.href = "/search?q=" + encodeURIComponent(q);
 });
 $("#loadMore").addEventListener("click", () => loadDeals(true));
 $("#drawerClose").addEventListener("click", closeDrawer);
@@ -288,7 +288,7 @@ function pickSuggestion(i) {
   const d = suggestItems[i];
   if (!d) return;
   hideSuggest();
-  location.href = "/search.html?q=" + encodeURIComponent(d.name);
+  location.href = "/search?q=" + encodeURIComponent(d.name);
 }
 
 $("#searchInput").addEventListener("input", () => {

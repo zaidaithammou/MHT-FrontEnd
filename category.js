@@ -4,6 +4,8 @@ const PAGE = 48;
 const params = new URLSearchParams(location.search);
 const catId = params.get("cat") || "";
 const cat = catById(catId);
+/* Hold ads until the category is confirmed - ads.js checks this. */
+window.__MHT_ADS_HOLD = true;
 
 const isDrop = cat && cat.action === "drop";
 const facets = !isDrop && cat ? categoryFacets(cat.id) : [];
@@ -150,8 +152,66 @@ async function load(append = false) {
   }
 }
 
+/* ---------------- editorial guide block ----------------
+   Each category gets its own intro + buying notes from cat-guides.js;
+   pages without editorial (bf, stores, parent groups) hide the block. */
+function renderGuide() {
+  const el = $("#catGuide");
+  if (!el) return;
+  const g = cat && !isDrop ? catGuide(cat.id) : null;
+  if (!g) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = `
+    <div class="cg-head"><span class="kicker">Buying guide</span></div>
+    <p class="cg-intro">${esc(g.intro)}</p>
+    <ul class="cg-points">${g.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+    ${g.guide ? `<a class="cg-link" href="${esc(g.guide.href)}">${esc(g.guide.label)} →</a>` : ""}`;
+}
+
+/* BreadcrumbList structured data: Home > Category. */
+function injectBreadcrumb() {
+  if (!cat || document.getElementById("mht-breadcrumb-ld")) return;
+  const label = isDrop ? "Deals" : cat.label;
+  const ld = document.createElement("script");
+  ld.type = "application/ld+json";
+  ld.id = "mht-breadcrumb-ld";
+  ld.textContent = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: location.origin + "/" },
+      { "@type": "ListItem", position: 2, name: label, item: location.href },
+    ],
+  });
+  document.head.appendChild(ld);
+}
+
 function boot() {
   const label = cat ? cat.label : "Deals";
+  // "All Stores" is a shortcut tile, not a catalogue - the stores
+  // directory is the canonical page (the Pages Function 301s too).
+  if (cat && cat.action === "stores") {
+    location.replace("/stores");
+    return;
+  }
+  // Parent groups (storage, streaming) are dropdown containers, not
+  // catalogue pages - they have no keyword query of their own.
+  if (!cat || cat.children) {
+    window.__MHT_ADS_BLOCK = true; if (window.MHT_ADS) window.MHT_ADS.block();
+    // Unknown category id: honest empty state, keep it out of the index.
+    document.title = "Category not found | MHT";
+    const metaRobots = document.createElement("meta");
+    metaRobots.name = "robots";
+    metaRobots.content = "noindex,follow";
+    document.head.appendChild(metaRobots);
+    $("#catTitle").textContent = "Category not found";
+    $("#catSub").textContent = "That category does not exist. Pick one from the menu above.";
+    $("#dealGrid").innerHTML =
+      `<div class="empty">Unknown category “${esc(catId)}”. <a href="/">Back to deals</a> or browse the <a href="/stores">store directory</a>.</div>`;
+    $("#loadMore").style.display = "none";
+    renderSubnav();
+    return;
+  }
   document.title = isDrop
     ? "Black Friday hardware deals in Morocco: price drops & promos | MHT"
     : `${label} prices in Morocco | compare live deals | MHT`;
@@ -168,9 +228,12 @@ function boot() {
   const selEl = $("#dealSort");
   if (selEl && sort !== "relevance") selEl.value = sort;
   renderSubnav();
+  renderGuide();
+  injectBreadcrumb();
   renderFilters();
   renderSkeleton();
   load();
+  if (window.MHT_ADS) window.MHT_ADS.release();
   if (window.MHT_SEO) MHT_SEO.apply();
 }
 

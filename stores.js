@@ -22,11 +22,11 @@ function storeCard(r) {
       <img src="/images/logos/${r.slug}.webp" alt="${esc(r.name)}" loading="lazy" onerror="this.remove()">
     </div>
     <div class="top">
-      <div><div class="nm">${esc(r.name)}</div>
+      <div><div class="nm"><a href="/retailer?s=${encodeURIComponent(r.slug)}">${esc(r.name)}</a></div>
       <div class="kind">${KIND_LABEL[r.kind] || esc(r.kind)}</div></div>
       <span class="status ${statusClass(shown)}">${statusLabel(shown)}</span>
     </div>
-    <div class="meta">${count}${site}</div>
+    <div class="meta">${count}${site}<a class="rt-link" href="/retailer?s=${encodeURIComponent(r.slug)}">Tracked prices →</a></div>
   </article>`;
 }
 

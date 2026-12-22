@@ -44,14 +44,15 @@
       </div>
       <nav class="mnav-links">
         <a href="/#deals">Deals <span class="arrow">→</span></a>
-        <a href="/stores.html">All stores <span class="arrow">→</span></a>
-        <a href="/search.html">Search <span class="arrow">→</span></a>
-        <a href="/builder.html">Build your setup <span class="arrow">→</span></a>
+        <a href="/stores">All stores <span class="arrow">→</span></a>
+        <a href="/search">Search <span class="arrow">→</span></a>
+        <a href="/builder">Build your setup <span class="arrow">→</span></a>
+        <a href="/guides">Buying guides <span class="arrow">→</span></a>
         <a href="/#how">How it works <span class="arrow">→</span></a>
         <a href="/#faq">FAQ <span class="arrow">→</span></a>
       </nav>
       <div class="mnav-cta">
-        <a class="btn red" href="/builder.html"><span>Build your setup</span> <span class="arrow">→</span></a>
+        <a class="btn red" href="/builder"><span>Build your setup</span> <span class="arrow">→</span></a>
       </div>
       ${cats}`;
 

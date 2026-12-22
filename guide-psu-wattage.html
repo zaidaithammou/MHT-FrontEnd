@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to size a power supply (PSU) | MHT Guide</title>
+<meta name="description" content="PSU wattage sizing, the 30% headroom rule, 80 Plus efficiency ratings and connector compatibility - explained for PC builders in Morocco.">
+<link rel="stylesheet" href="/fonts.css?v=2">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css?v=71">
+</head>
+<body>
+
+<header class="nav scrolled" id="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="/">
+      <img src="/images/logo-320.webp" alt="MHT" class="logo-img">
+      <span class="logo-txt"><span class="lt-line">Moroccan Hardware</span><span class="lt-line"><em>Price Tracker</em></span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/#deals">Deals</a>
+      <a href="/stores">Stores</a>
+      <a href="/search">Search</a>
+      <a href="/#how">How it works</a>
+      <a href="/#faq">FAQ</a>
+    </nav>
+    <div class="nav-acts">
+      <a class="btn sm" href="/builder"><span>Build your setup</span> <span class="arrow">→</span></a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap legal">
+    <span class="kicker">Guide · Power supplies</span>
+    <h1 class="h-display">How to size a <em>power supply</em></h1>
+    <p class="sub">Published by the MHT project · Last updated: December 2026</p>
+
+    <div class="legal-body">
+      <h3>Wattage: the headroom rule</h3>
+      <p>Estimate what your components actually draw, then add roughly 30% headroom:</p>
+      <ul>
+        <li><b>Office / light builds</b> (integrated graphics): 450-550 W</li>
+        <li><b>Mid-range gaming builds</b> (RTX 4060-5070 class): 550-750 W</li>
+        <li><b>High-end builds</b> (RTX 5080/5090 class or dual GPUs): 850-1000 W+</li>
+      </ul>
+      <p>Components rarely draw their maximum simultaneously, and PSUs are most efficient around 50-60% load. A 750 W unit in a 400 W system wastes money; a 450 W unit in a 500 W system crashes under load.</p>
+
+      <h3>80 Plus efficiency, in plain terms</h3>
+      <p>The 80 Plus rating certifies how much wall power becomes usable DC power:</p>
+      <ul>
+        <li><b>White / unbranded:</b> avoid - efficiency and safety margins are unverifiable.</li>
+        <li><b>Bronze:</b> acceptable minimum for budget builds.</li>
+        <li><b>Gold:</b> the sweet spot - typically pays for its premium in electricity savings within a couple of years of daily use.</li>
+        <li><b>Platinum / Titanium:</b> only worth it for workstations running 12+ hours a day.</li>
+      </ul>
+
+      <h3>Connectors: the compatibility trap</h3>
+      <p>The most common PSU mistake is not wattage - it is connectors. Modern GPUs increasingly use a 12V-2x6 (or 16-pin) power connector; older or budget PSUs only ship 8-pin PCIe cables and need an adapter that may not be included. Before buying, check:</p>
+      <ul>
+        <li>CPU power: 4+4 pin EPS (not PCIe 8-pin - they look similar but are wired differently).</li>
+        <li>GPU power: number of 8-pin/6+2-pin or 12V-2x6 connectors required by your card.</li>
+        <li>SATA/Molex count for drives and accessories.</li>
+      </ul>
+
+      <h3>Modularity</h3>
+      <p>Fully modular PSUs let you cable only what you use - better airflow and cleaner builds. Non-modular units are cheaper and fine for simple builds. Semi-modular is the common middle ground.</p>
+
+      <h3>In the Moroccan market</h3>
+      <p>PSU prices on MHT vary widely between retailers for identical models. The <a href="/category?cat=psu">PSU category page</a> lets you filter by wattage and efficiency rating, and every product page shows the price spread across stores. Given what a bad PSU can cost you (crashes, damaged components), spending slightly more on a certified unit from a known brand is almost always the right call.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot foot-slim">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <img src="/images/logo-320.webp" alt="MHT" class="logo-img foot-logo">
+      <p>Morocco's hardware price intelligence, tracked around the clock.</p>
+    </div>
+    <div class="foot-col">
+      <b>Product</b>
+      <a href="/#deals">Deals</a><a href="/stores">All stores</a><a href="/#how">How it works</a>
+    </div>
+    <div class="foot-col">
+      <b>Learn</b>
+      <a href="/about">About</a><a href="/methodology">Methodology</a><a href="/guides">Guides</a><a href="/contact">Contact</a>
+    </div>
+    <div class="foot-col">
+      <b>Legal</b>
+      <a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a>
+    </div>
+  </div>
+  <div class="wrap foot-base">© 2026 MHT. Moroccan Hardware Price Tracker</div>
+</footer>
+
+<script src="/seo.js?v=40"></script>
+<script src="/nav.js?v=45"></script>
+<script src="/cookies.js?v=40"></script>
+</body>
+</html>

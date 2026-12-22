@@ -519,7 +519,7 @@ function encodeBuildURL() {
   const pairs = Object.entries(build)
     .filter(([, it]) => it && it.product_id)
     .map(([cat, it]) => `${cat}:${it.product_id}${it.qty > 1 ? `x${it.qty}` : ""}`);
-  return pairs.length ? `${location.origin}/builder.html?b=${encodeURIComponent(pairs.join(","))}` : "";
+  return pairs.length ? `${location.origin}/builder?b=${encodeURIComponent(pairs.join(","))}` : "";
 }
 
 function decodeBuildURL() {
@@ -648,7 +648,7 @@ $("#bSaveBuild").addEventListener("click", async (e) => {
   if (!Object.keys(build).length) { flashBtn(btn, "<span>Add parts first</span>"); return; }
   try {
     const slug = await ensureSaved();
-    const url = `${location.origin}/builder.html?s=${slug}`;
+    const url = `${location.origin}/builder?s=${slug}`;
     await copyText(url, btn);
     flashBtn(btn, `<span>Saved ✓ ${esc(slug)}</span>`);
   } catch (err) {

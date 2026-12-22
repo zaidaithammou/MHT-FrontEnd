@@ -1,4 +1,10 @@
-/* MHT Google AdSense responsive display unit. */
+/* MHT Google AdSense responsive display unit.
+ *
+ * Pages whose content is determined asynchronously (product, retailer,
+ * category) set window.__MHT_ADS_HOLD before this script runs; ads.js
+ * then waits for MHT_ADS.release() on success or MHT_ADS.block() on an
+ * error/not-found state, so ads never render on empty or error screens.
+ */
 const ADSENSE_CLIENT = "ca-pub-3581572065190222";
 const ADSENSE_SLOT = "2628914095";
 
@@ -6,6 +12,11 @@ const ADSENSE_SLOT = "2628914095";
   const enabled =
     /^ca-pub-\d{10,}$/.test(ADSENSE_CLIENT) && /^\d+$/.test(ADSENSE_SLOT);
   let mounted = false;
+  // Pages set __MHT_ADS_BLOCK synchronously when they detect an
+  // error/not-found state - this runs even if their script executed
+  // before ads.js defined MHT_ADS.
+  let blocked = !!window.__MHT_ADS_BLOCK;
+  let held = !!window.__MHT_ADS_HOLD;
 
   function fallback(el) {
     el.innerHTML =
@@ -14,7 +25,7 @@ const ADSENSE_SLOT = "2628914095";
   }
 
   function mount() {
-    if (mounted) return;
+    if (mounted || blocked || held) return;
     mounted = true;
 
     document.querySelectorAll(".ad-slot").forEach((el) => {
@@ -49,20 +60,43 @@ const ADSENSE_SLOT = "2628914095";
     }
   }
 
-  if (!enabled) {
-    mount();
-    return;
+  function auto() {
+    if (blocked) {
+      document.querySelectorAll(".ad-slot").forEach((el) => el.remove());
+      return;
+    }
+    if (held) return;
+    if (!enabled) {
+      mount();
+      return;
+    }
+
+    const consent = localStorage.getItem("mht_consent");
+    if (consent === "accepted") {
+      mount();
+      return;
+    }
+    if (consent === "declined") return;
+
+    document.querySelectorAll(".ad-slot").forEach(fallback);
+    document.addEventListener("mht:consent", (event) => {
+      if (event.detail === "accepted") mount();
+    });
   }
 
-  const consent = localStorage.getItem("mht_consent");
-  if (consent === "accepted") {
-    mount();
-    return;
-  }
-  if (consent === "declined") return;
+  window.MHT_ADS = {
+    /* Page rendered meaningful content: allow ads now. */
+    release() {
+      held = false;
+      auto();
+    },
+    /* Error / not-found / empty state: never show ads here. */
+    block() {
+      blocked = true;
+      window.__MHT_ADS_BLOCK = true;
+      document.querySelectorAll(".ad-slot").forEach((el) => el.remove());
+    },
+  };
 
-  document.querySelectorAll(".ad-slot").forEach(fallback);
-  document.addEventListener("mht:consent", (event) => {
-    if (event.detail === "accepted") mount();
-  });
+  auto();
 })();

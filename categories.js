@@ -5,7 +5,7 @@ const BUN = "portable|laptop|notebook|macbook|mac book|chromebook|thinkpad|ideap
 const PARTS = "carte graphique|rtx|gtx|radeon|geforce|processeur|cpu|ryzen|carte mère|motherboard|alimentation|psu|moniteur|écran|display|manette|gamepad|joystick|webcam|casque|ssd|nvme|m.2|hdd|ddr4|ddr5|barrette|mémoire|boîtier|châssis|case|ventirad|refroidissement|watercooling|aio|ventilateur|clavier|souris|onduleur|switch|routeur|carte son|carte réseau|microsd|micro sd|carte sd|carte mémoire|câble|cable|adaptateur|convertisseur|hdmi|dvi|splitter|riser|externe|enclosure|lecteur|dock";
 const CATEGORIES = [
   { id: "bf",      label: "Black Friday",    icon: "/images/icons/black-friday-sales.webp", cls: "bf", action: "drop" },
-  { id: "stores",  label: "All Stores",      icon: "/images/icons/store.webp",            action: "stores", href: "/stores.html" },
+  { id: "stores",  label: "All Stores",      icon: "/images/icons/store.webp",            action: "stores", href: "/stores" },
   { id: "bundle",  label: "PC Builds",       icon: "/images/icons/prebuild.webp",         kw: "pc gamer|gaming pc|pc fixe|pc de bureau|tour gaming|config|setup|venom|vortex|scar|bundle|pc assemble|pc monté|pc pro", ex: "portable|laptop|notebook|macbook|chromebook|thinkpad|ideapad|surface|pc portable|ordinateur portable|imac|mac mini|mac pro|tout-en-un|all-in-one|moniteur|écran|display|souris|mouse|clavier|keyboard|casque|headset|manette|gamepad|webcam|boîtier|carte mère|motherboard|case|alimentation|psu|barrette|ddr4|ddr5|onduleur|switch|routeur|carte son|carte réseau|microsd|carte sd|carte mémoire|câble|cable|hdmi|dvi|splitter|riser|externe|enclosure|lecteur|dock|ventirad|refroidissement|watercooling|aio|ventilateur|pâte|pate" },
   { id: "bundles", label: "Bundles",        icon: "/images/icons/bundle.webp",           kw: "combo|combin|ensemble|en 1|in 1|pack |clavier.*souris|souris.*clavier", ex: "pc gamer|gaming pc|setup complet|setup gaming|ryzen|rtx|gtx|radeon|processeur|cpu|ordinateur|portable" },
   { id: "cpu",     label: "CPUs",            icon: "/images/icons/processor.webp",        kw: "processeur|cpu|ryzen|pentium|celeron|i3|i5|i7|i9|threadripper|fx-", ex: BUN + "|" + PARTS.replace("processeur|cpu|ryzen|", "") + "|cooler|refroidisseur|dissipateur|boitier" },
@@ -31,7 +31,7 @@ const CATEGORIES = [
   { id: "gadget",  label: "Accessories",     icon: "/images/icons/gadget.webp",           kw: "accessoire|accessories|gadget|support|hub|dock|étui|housse|chargeur|câble|rallonge|onduleur|ups|enceinte|speaker|micro|caméra|camera|imprimante|scanner|amplificateur|dac|projecteur|vidéoprojecteur|manette|webcam|clavier|souris|casque|headset|gamepad", ex: BUN + "|" + PARTS.replace("clavier|souris|casque|manette|gamepad|joystick|webcam|", "") },
 ];
 const catById = (id) => CATEGORIES.find((c) => c.id === id);
-const catHref = (id) => (id === "stores" ? "/stores.html" : `/category.html?cat=${id}`);
+const catHref = (id) => (id === "stores" ? "/stores" : `/category?cat=${id}`);
 const TOP_CATS = CATEGORIES.filter((c) => !c.parent);          // top-level tiles
 const catChildren = (c) => (c.children || []).map(catById).filter(Boolean);
 
@@ -427,3 +427,4 @@ function specRows(d) {
   }
   return rows;
 }
+
