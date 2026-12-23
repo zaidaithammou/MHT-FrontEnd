@@ -88,6 +88,13 @@ const ROUTE_TTLS = [
   ["/api/v1/health", 30, 30],
   ["/api/v1/deals", 900, 3600],
   ["/api/v1/stats", 300, 1800],
+  // Product/listing reads (detail, market-comparison, price-history,
+  // price-stats) only change when a scrape writes - hours, not minutes.
+  // Longer windows cut upstream Worker hits (and cold-start exposure)
+  // per the 2026-12 stress test; stale-while-revalidate still refreshes
+  // ~15 min after the fresh window on first hit.
+  ["/api/v1/products", 900, 21600],
+  ["/api/v1/listings", 900, 21600],
 ];
 const DEFAULT_TTL = { fresh: 300, stale: 1800 };
 
