@@ -41,7 +41,7 @@
     "<p>Moroccan Hardware Price Tracker is temporarily offline while we " +
     "fix and maintain the backend that powers live prices, comparisons " +
     "and the PC builder.</p>" +
-    "<p>This is a one-person project, so please bear with us — we'll get " +
+    "<p>This is a one-person project, so please bear with us. We'll get " +
     "the servers back up as soon as possible.</p>" +
     "<small>Thank you for your patience.</small>" +
     "</div>";
