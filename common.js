@@ -38,6 +38,17 @@ async function api(path, opts = {}) {
   return r.json();
 }
 
+/* Wake the API worker on page load. The first uncached call after idle
+   can take ~10s (Worker cold start + Hyperdrive connect); a fire-and-
+   forget ping moves that cost before the user clicks anything. /me is
+   never edge-cached, so it always reaches the worker (401 is fine -
+   the request itself is what warms the isolate). */
+addEventListener("DOMContentLoaded", warmApi, { once: true });
+if (document.readyState !== "loading") warmApi();
+function warmApi() {
+  fetch(API + "/me").catch(() => {});
+}
+
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -234,63 +245,140 @@ function dealCard(d) {
 }
 
 function bindDealCards(grid) {
-  $$(".pcard", grid).forEach((c) =>
-    c.addEventListener("click", () => openDrawer(+c.dataset.pid)));
+  $$(".pcard", grid).forEach((c) => {
+    const pid = +c.dataset.pid;
+    /* Warm the drawer payload on hover/touch-down so the click usually
+       resolves from cache or an in-flight request instead of a cold
+       fetch. pointerenter covers mice, pointerdown fires ~100ms before
+       click on touch. */
+    const warm = () => drawerPrefetch(pid);
+    c.addEventListener("pointerenter", warm);
+    c.addEventListener("pointerdown", warm);
+    c.addEventListener("click", () => openDrawer(pid));
+  });
 }
 
-/* ---------------- product drawer ---------------- */
+/* ---------------- product drawer ----------------
+   Two API calls per open (product + market comparison); the comparison
+   is the slow one and can 5xx through the proxy. It used to be swallowed
+   by .catch(() => null) and rendered as "no purchasable offers" - a false
+   out-of-stock claim that a refresh "fixed". Now: failures get an
+   explicit retry state, successes are cached for 5 min (the edge TTL),
+   and hovering a card prefetches. */
+const DRAWER_TTL = 5 * 60 * 1000;
+const drawerCache = new Map();    // productId -> { prod, comp, at }
+const drawerPending = new Map();  // productId -> Promise
+
+function drawerPrefetch(productId) {
+  const hit = drawerCache.get(productId);
+  if (hit && Date.now() - hit.at < DRAWER_TTL) return;
+  if (drawerPending.has(productId)) return;
+  const p = Promise.all([
+    api(`/products/${productId}`),
+    api(`/products/${productId}/market-comparison?freshness_hours=${FRESH_H}`)
+      .then((comp) => ({ comp, compFailed: false }))
+      .catch(() => ({ comp: null, compFailed: true })),
+  ]).then(([prod, c]) => {
+    if (!c.compFailed) {
+      drawerCache.set(productId, { prod, comp: c.comp, at: Date.now() });
+    }
+  }).catch(() => {}).finally(() => drawerPending.delete(productId));
+  drawerPending.set(productId, p);
+}
+
+/* Phase 1: everything that only needs /products/{id} - header, specs,
+   links. Renders as soon as the fast call lands. */
+function renderDrawerShell(body, prod, productId) {
+  const ini = initials(prod.brand || prod.name);
+  const img = prod.image_url
+    ? `<img src="${esc(prod.image_url)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=ph>${ini}</div>'">`
+    : `<div class="ph">${ini}</div>`;
+  body.innerHTML = `
+    <div class="d-head">${img}
+      <div><h2>${esc(prod.name)}</h2>
+      <div class="brand" id="dBrand">${esc(brandOf({ brand: prod.brand, name: prod.name }))}</div></div>
+    </div>
+    <div id="dOffers"><div class="skeleton"></div><div class="skeleton"></div></div>
+    <a class="d-link" href="/product?id=${productId}">Open full product page →</a>
+    <div class="d-note">In-stock offers seen within ${FRESH_H}h are shown. Historical prices remain available via the API.</div>
+    ${(() => { const rows = specRows(prod); return rows.length ? `<div class="spec-sheet">
+      <span class="kicker">Specifications</span>
+      <dl>${rows.map((r) => `<div class="srow"><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join("")}</dl>
+    </div>` : ""; })()}`;
+}
+
+/* Phase 2: the offers block, once market-comparison resolves (or fails). */
+function renderDrawerOffers(body, prod, comp, compFailed, productId) {
+  const box = body.querySelector("#dOffers");
+  if (!box) return;
+  if (compFailed || !comp) {
+    box.innerHTML = `<div class="d-note">Offers could not be loaded - the catalog API did not respond. ` +
+      `<a href="#" id="dRetry">Retry</a> or <a href="/product?id=${productId}">open the product page</a>.</div>`;
+    const retry = box.querySelector("#dRetry");
+    if (retry) retry.addEventListener("click", (e) => {
+      e.preventDefault();
+      openDrawer(productId);
+    });
+    return;
+  }
+  // A retailer can have multiple feeds/listings for one canonical product.
+  // Keep its cheapest current offer so the drawer matches the homepage's
+  // cross-retailer comparison instead of repeating one shop six times.
+  const bestByRetailer = new Map();
+  for (const o of (comp.offers || []).slice().sort(byPrice)) {
+    const key = o.retailer_slug || o.retailer_name || String(o.listing_id);
+    if (!bestByRetailer.has(key)) bestByRetailer.set(key, o);
+  }
+  const offers = [...bestByRetailer.values()].sort(byPrice);
+  const best = cheapest(offers);
+  const brandEl = body.querySelector("#dBrand");
+  if (brandEl) {
+    brandEl.innerHTML = `${esc(brandOf({ brand: prod.brand, name: prod.name }))} · ${offers.length} retailer${offers.length === 1 ? "" : "s"}`;
+  }
+  box.innerHTML = `
+    ${best ? `<div class="d-best">
+      <span class="kicker">Lowest price</span>
+      <div class="big">${fmtShort(best.price, best.currency)} <small>at ${esc(best.retailer_name || "")}</small></div>
+      <div class="at">${esc(best.availability || "in stock")} · seen ${timeAgo(best.last_seen_at)}</div>
+    </div>` : `<div class="d-note">No purchasable offers right now: out-of-stock or stale listings are hidden by design.</div>`}
+    <div class="d-rows">
+      ${offers.map((o) => {
+        const inner = `
+          <div class="rn">${storeBadge(o.retailer_slug)}<span class="rname">${esc(o.retailer_name || "Retailer")}</span>${availBadge(o.availability)}</div>
+          <span class="ra">${timeAgo(o.last_seen_at)}</span>
+          <span class="rp">${o.price != null ? fmtShort(o.price, o.currency) : "—"}</span>`;
+        return o.url
+          ? `<a class="d-row${o === best ? " best" : ""}" href="${esc(o.url)}" target="_blank" rel="noopener">${inner}</a>`
+          : `<div class="d-row${o === best ? " best" : ""}">${inner}</div>`;
+      }).join("")}
+    </div>
+    ${best && best.url ? `<a class="d-link" href="${esc(best.url)}" target="_blank" rel="noopener">Visit cheapest retailer ↗</a>` : ""}`;
+}
+
 async function openDrawer(productId) {
   $("#scrim").classList.add("on");
   $("#drawer").classList.add("on");
   const body = $("#drawerBody");
   body.innerHTML = `<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>`;
+  // A hover-prefetch may still be in flight: awaiting it lands its result
+  // in drawerCache, so the reads below resolve instantly.
+  if (drawerPending.has(productId)) {
+    await drawerPending.get(productId).catch(() => {});
+  }
+  const hit = drawerCache.get(productId);
+  const fresh = hit && Date.now() - hit.at < DRAWER_TTL;
+  const prodP = fresh ? Promise.resolve(hit.prod) : api(`/products/${productId}`);
+  const compP = fresh
+    ? Promise.resolve({ comp: hit.comp, compFailed: false })
+    : api(`/products/${productId}/market-comparison?freshness_hours=${FRESH_H}`)
+        .then((comp) => ({ comp, compFailed: false }))
+        .catch(() => ({ comp: null, compFailed: true }));
   try {
-    const [prod, comp] = await Promise.all([
-      api(`/products/${productId}`),
-      api(`/products/${productId}/market-comparison?freshness_hours=${FRESH_H}`).catch(() => null),
-    ]);
-    // A retailer can have multiple feeds/listings for one canonical product.
-    // Keep its cheapest current offer so the drawer matches the homepage's
-    // cross-retailer comparison instead of repeating one shop six times.
-    const bestByRetailer = new Map();
-    for (const o of ((comp && comp.offers) || []).slice().sort(byPrice)) {
-      const key = o.retailer_slug || o.retailer_name || String(o.listing_id);
-      if (!bestByRetailer.has(key)) bestByRetailer.set(key, o);
-    }
-    const offers = [...bestByRetailer.values()].sort(byPrice);
-    const best = cheapest(offers);
-    const ini = initials(prod.brand || prod.name);
-    const img = prod.image_url
-      ? `<img src="${esc(prod.image_url)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=ph>${ini}</div>'">`
-      : `<div class="ph">${ini}</div>`;
-    body.innerHTML = `
-      <div class="d-head">${img}
-        <div><h2>${esc(prod.name)}</h2>
-        <div class="brand">${esc(brandOf({ brand: prod.brand, name: prod.name }))} · ${offers.length} retailer${offers.length === 1 ? "" : "s"}</div></div>
-      </div>
-      ${best ? `<div class="d-best">
-        <span class="kicker">Lowest price</span>
-        <div class="big">${fmtShort(best.price, best.currency)} <small>at ${esc(best.retailer_name || "")}</small></div>
-        <div class="at">${esc(best.availability || "in stock")} · seen ${timeAgo(best.last_seen_at)}</div>
-      </div>` : `<div class="d-note">No purchasable offers right now: out-of-stock or stale listings are hidden by design.</div>`}
-      <div class="d-rows">
-        ${offers.map((o) => {
-          const inner = `
-            <div class="rn">${storeBadge(o.retailer_slug)}<span class="rname">${esc(o.retailer_name || "Retailer")}</span>${availBadge(o.availability)}</div>
-            <span class="ra">${timeAgo(o.last_seen_at)}</span>
-            <span class="rp">${o.price != null ? fmtShort(o.price, o.currency) : "\u2014"}</span>`;
-          return o.url
-            ? `<a class="d-row${o === best ? " best" : ""}" href="${esc(o.url)}" target="_blank" rel="noopener">${inner}</a>`
-            : `<div class="d-row${o === best ? " best" : ""}">${inner}</div>`;
-        }).join("")}
-      </div>
-      ${best && best.url ? `<a class="d-link" href="${esc(best.url)}" target="_blank" rel="noopener">Visit cheapest retailer ↗</a>` : ""}
-      <a class="d-link" href="/product?id=${productId}">Open full product page →</a>
-      <div class="d-note">In-stock offers seen within ${FRESH_H}h are shown. Historical prices remain available via the API.</div>
-      ${(() => { const rows = specRows(prod); return rows.length ? `<div class="spec-sheet">
-        <span class="kicker">Specifications</span>
-        <dl>${rows.map((r) => `<div class="srow"><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join("")}</dl>
-      </div>` : ""; })()}`;
+    const prod = await prodP;
+    renderDrawerShell(body, prod, productId);
+    const { comp, compFailed } = await compP;
+    renderDrawerOffers(body, prod, comp, compFailed, productId);
+    if (!compFailed) drawerCache.set(productId, { prod, comp, at: Date.now() });
   } catch (e) {
     body.innerHTML = `<div class="empty">Could not load product details.</div>`;
   }
