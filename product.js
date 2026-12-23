@@ -152,7 +152,7 @@ async function boot() {
 
   $("#prodOffers").innerHTML = offers.length ? offers.map((o) => {
     const inner = `
-      <div class="rn">${storeBadge(o.retailer_slug)}<a class="rname" href="/retailer?s=${encodeURIComponent(o.retailer_slug)}">${esc(o.retailer_name || "Retailer")}</a>${availBadge(o.availability)}</div>
+      <div class="rn">${storeBadge(o.retailer_slug)}<span class="rname">${esc(o.retailer_name || "Retailer")}</span>${availBadge(o.availability)}</div>
       <span class="ra">${o.last_seen_at ? "checked " + timeAgo(o.last_seen_at) : ""}</span>
       <span class="rp">${o.price != null ? fmtMAD(o.price, o.currency) : "—"}</span>`;
     return o.url

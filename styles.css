@@ -950,8 +950,11 @@ button.compat-badge.open{outline:2px solid currentColor;outline-offset:1px}
   padding:2px 8px;vertical-align:middle;margin-left:4px}
 
 /* ---------- product detail page ---------- */
-.crumbs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute);padding:170px 0 0}
+.crumbs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute);padding:calc(var(--head-h,180px) + 12px) 0 0}
 .crumbs a:hover{color:var(--red)}
+/* .dir-head already reserves the header height - the crumbs' own offset
+   would double the gap on retailer/stores-style pages. */
+.dir-head .crumbs{padding-top:0}
 .prod-page{padding-bottom:80px}
 .prod-grid{display:grid;grid-template-columns:220px 1fr;gap:26px;align-items:start;padding:22px 0 8px}
 .prod-media{background:var(--card);border:var(--hair);border-radius:var(--r-lg);aspect-ratio:1;display:grid;place-items:center;overflow:hidden;box-shadow:var(--sh-1)}
@@ -986,7 +989,7 @@ button.compat-badge.open{outline:2px solid currentColor;outline-offset:1px}
 a.d-row .rname:hover{text-decoration:underline}
 
 /* ---------- retailer page ---------- */
-.rt-head{display:flex;gap:22px;align-items:center;padding:190px 0 10px;flex-wrap:wrap}
+.rt-head{display:flex;gap:22px;align-items:center;padding:6px 0 10px;flex-wrap:wrap}
 .rt-logo{width:96px;height:96px;border-radius:20px;background:#fff;border:var(--hair);display:grid;place-items:center;overflow:hidden;box-shadow:var(--sh-1);flex:none}
 .rt-logo img{width:100%;height:100%;object-fit:contain;padding:10px}
 .rt-logo .mono{font-size:26px;font-weight:800;color:var(--red)}
@@ -1016,5 +1019,4 @@ a.d-row .rname:hover{text-decoration:underline}
   .prod-media{max-width:280px}
   .prod-cols{grid-template-columns:1fr}
   .prod-side{position:static}
-  .rt-head{padding-top:150px}
 }
