@@ -299,7 +299,7 @@ function renderDrawerShell(body, prod, productId) {
       <div class="brand" id="dBrand">${esc(brandOf({ brand: prod.brand, name: prod.name }))}</div></div>
     </div>
     <div id="dOffers"><div class="skeleton"></div><div class="skeleton"></div></div>
-    <div class="d-cta"><a class="btn sm" href="/product?id=${productId}">Open full product page</a></div>
+    <div class="d-cta"><a class="btn sm" href="/product?id=${productId}"><span>Open full product page</span></a></div>
     <div class="d-note">In-stock offers seen within ${FRESH_H}h are shown. Historical prices remain available via the API.</div>
     ${(() => { const rows = specRows(prod); return rows.length ? `<div class="spec-sheet">
       <span class="kicker">Specifications</span>
@@ -313,7 +313,7 @@ function renderDrawerOffers(body, prod, comp, compFailed, productId) {
   if (!box) return;
   if (compFailed || !comp) {
     box.innerHTML = `<div class="d-note">Offers are temporarily unavailable.</div>` +
-      `<div class="d-cta"><button type="button" class="btn sm" id="dRetry">Refresh</button></div>`;
+      `<div class="d-cta"><button type="button" class="btn sm" id="dRetry"><span>Refresh</span></button></div>`;
     const retry = box.querySelector("#dRetry");
     if (retry) retry.addEventListener("click", (e) => {
       e.preventDefault();
@@ -352,7 +352,7 @@ function renderDrawerOffers(body, prod, comp, compFailed, productId) {
           : `<div class="d-row${o === best ? " best" : ""}">${inner}</div>`;
       }).join("")}
     </div>
-    ${best && best.url ? `<div class="d-cta"><a class="btn red sm" href="${esc(best.url)}" target="_blank" rel="noopener">Visit cheapest retailer</a></div>` : ""}`;
+    ${best && best.url ? `<div class="d-cta"><a class="btn red sm" href="${esc(best.url)}" target="_blank" rel="noopener"><span>Visit cheapest retailer</span></a></div>` : ""}`;
 }
 
 async function openDrawer(productId) {
