@@ -45,6 +45,16 @@ class Handler(SimpleHTTPRequestHandler):
             return self._proxy()
         self.send_error(404)
 
+    def do_PUT(self):
+        if self.path.startswith("/api/"):
+            return self._proxy()
+        self.send_error(404)
+
+    def do_DELETE(self):
+        if self.path.startswith("/api/"):
+            return self._proxy()
+        self.send_error(404)
+
     def log_message(self, *a):
         pass
 

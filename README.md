@@ -58,6 +58,14 @@ The frontend expects a backend API at `/api/v1`. Either:
   backend on `:8000`), or
 - point the Pages Function upstream at your backend and use `wrangler pages dev`.
 
+## Proxy settings and tests
+
+Signed-in requests and `private` / `no-store` responses are never edge-cached.
+Set the Pages secret `PROXY_SHARED_SECRET` to the same value as on the
+`mht-api` Worker so the backend can rate limit per visitor.
+
+Run the proxy tests with `node --test tests/*.test.mjs`.
+
 ## Deploy
 
 Every push to `main` runs `.github/workflows/deploy.yml`, which deploys the

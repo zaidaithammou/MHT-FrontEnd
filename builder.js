@@ -564,6 +564,9 @@ async function copyText(t, btn) {
 
 /* ---------------- saved builds + price watch ---------------- */
 let savedSlug = null;   // set when the build was saved server-side
+let savedKey = null;    // the parts + strategy that savedSlug refers to
+
+const buildKey = () => JSON.stringify([selectionsPayload(), priceMode === "single" ? "single" : "split"]);
 
 async function hydrateFromSlug(slug) {
   const data = await api(`/builds/${slug}`).catch(() => null);
@@ -593,12 +596,14 @@ async function hydrateFromSlug(slug) {
     };
   }
   renderAll();
+  savedKey = buildKey();
   return Object.keys(build).length > 0;
 }
 
 async function ensureSaved() {
-  if (savedSlug) return savedSlug;
   if (!Object.keys(build).length) return null;
+  const key = buildKey();
+  if (savedSlug && savedKey === key) return savedSlug;
   const data = await api("/builds", {
     method: "POST",
     body: JSON.stringify({
@@ -608,6 +613,7 @@ async function ensureSaved() {
     }),
   });
   savedSlug = data.share_slug;
+  savedKey = key;
   return savedSlug;
 }
 
@@ -637,6 +643,12 @@ $("#bShareMd").addEventListener("click", (e) => {
 });
 
 /* ---- save / watch / auth wiring ---- */
+function errorText(e, fallback) {
+  if (e.status === 429) return "Too many attempts. Please wait a few minutes and try again";
+  if (e.status >= 500) return "The service is temporarily unavailable. Please try again later";
+  return fallback;
+}
+
 function flashBtn(btn, html, ms = 1600) {
   const old = btn.innerHTML;
   btn.innerHTML = html;
@@ -653,7 +665,7 @@ $("#bSaveBuild").addEventListener("click", async (e) => {
     flashBtn(btn, `<span>Saved ✓ ${esc(slug)}</span>`);
   } catch (err) {
     console.error(err);
-    flashBtn(btn, "<span>Save failed</span>");
+    flashBtn(btn, `<span>${err.status === 429 ? "Too many saves, try later" : "Save failed"}</span>`);
   }
 });
 
@@ -712,9 +724,14 @@ async function authSubmit(mode) {
     // Continue straight into the watch flow.
     $("#bWatchBuild").click();
   } catch (e) {
-    err.textContent = mode === "register"
-      ? "Could not create account. The email may already be registered"
-      : "Invalid email or password";
+    let msg = "Invalid email or password";
+    if (mode === "register") {
+      if (e.status === 409) msg = "An account with this email already exists";
+      else if (e.status === 422) msg = "Use a valid email and a password of at least 8 characters";
+      else if (e.status === 403) msg = "This email address is reserved";
+      else msg = "Could not create account";
+    } else if (e.status === 401 && e.detail) msg = e.detail;
+    err.textContent = errorText(e, msg);
     err.hidden = false;
   }
 }
@@ -730,6 +747,7 @@ $("#bWatchSave").addEventListener("click", async (e) => {
   if (!target || target <= 0) { err.textContent = "Enter a target total in MAD"; err.hidden = false; return; }
   try {
     const slug = await ensureSaved();
+    let discordFailed = false;
     // Optionally link Discord so the alert can DM the user.
     const discordId = ($("#bWatchDiscord").value || "").trim();
     if (discordId) {
@@ -739,7 +757,7 @@ $("#bWatchSave").addEventListener("click", async (e) => {
         await api("/me/discord", {
           method: "PUT",
           body: JSON.stringify({ discord_user_id: discordId }),
-        }).catch(() => null);
+        }).catch(() => { discordFailed = true; });
       }
     }
     await api(`/builds/${slug}/watch`, {
@@ -749,12 +767,16 @@ $("#bWatchSave").addEventListener("click", async (e) => {
         strategy: $("#bWatchStrategy").value,
       }),
     });
-    closeWatch();
+    if (discordFailed) {
+      err.textContent = "Watch saved, but Discord could not be linked. Check the ID and try again";
+      err.hidden = false;
+    } else closeWatch();
     flashBtn(btn, "<span>Watching ✓</span>");
     flashBtn($("#bWatchBuild"), "<span>Watching ✓</span>");
   } catch (ex) {
     console.error(ex);
-    err.textContent = "Could not save watch. Try again";
+    if (ex.status === 401) { closeWatch(); openAuth(); return; }
+    err.textContent = errorText(ex, "Could not save watch. Try again");
     err.hidden = false;
   }
 });

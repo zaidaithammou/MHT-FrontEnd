@@ -34,8 +34,15 @@ async function api(path, opts = {}) {
     headers: Object.keys(headers).length ? headers : undefined,
     body: opts.body != null ? (typeof opts.body === "string" ? opts.body : JSON.stringify(opts.body)) : undefined,
   });
-  if (!r.ok) throw new Error(`${path} → ${r.status}`);
-  return r.json();
+  if (!r.ok) {
+    const err = new Error(`${path} → ${r.status}`);
+    err.status = r.status;
+    err.detail = (await r.json().catch(() => null))?.error?.message || null;
+    /* Expired or revoked token: forget it so the next action asks to sign in. */
+    if (r.status === 401 && tok) setToken(null);
+    throw err;
+  }
+  return r.status === 204 ? null : r.json();
 }
 
 /* Wake the API worker on page load. The first uncached call after idle

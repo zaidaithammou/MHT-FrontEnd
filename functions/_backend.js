@@ -41,6 +41,11 @@ const WRITE_PATHS = new Set([
   "/api/v1/me/discord",
 ]);
 
+const PUT_PATHS = new Set([
+  "/api/v1/me/discord",
+  "/api/v1/me/notification-preferences",
+]);
+
 // /api/v1/builds/<slug>/watch accepts POST (set target) and DELETE (unwatch).
 const BUILD_WATCH_RE = /^\/api\/v1\/builds\/[^/]+\/watch$/;
 
@@ -68,11 +73,13 @@ const CACHEABLE_PREFIXES = [
   "/api/v1/products",
   "/api/v1/listings",
   "/api/v1/builder/parts",
-  "/api/v1/builds",
 ];
 
-function isCacheable(path, method) {
+// /api/v1/builds is deliberately not cacheable: it holds per-user watch state.
+function isCacheable(path, method, headers) {
   if (method !== "GET") return false;
+  // A response to a signed-in request must never be shared with anyone else.
+  if (headers.has("authorization") || headers.has("cookie")) return false;
   // Never cache user-specific or auth routes
   if (path.startsWith("/api/v1/me") || path.startsWith("/api/v1/auth")) return false;
   // Don't cache builder compute (validate/optimize) - results are build-specific
@@ -115,10 +122,10 @@ export function isAllowed(path, method) {
     return WRITE_PATHS.has(path) || BUILD_WATCH_RE.test(path);
   }
   if (method === "DELETE") {
-    return BUILD_WATCH_RE.test(path);
+    return path === "/api/v1/me/discord" || BUILD_WATCH_RE.test(path);
   }
   if (method === "PUT") {
-    return path === "/api/v1/me/discord";
+    return PUT_PATHS.has(path);
   }
   return false;
 }
@@ -139,7 +146,8 @@ export async function proxyToBackend(request, { path, method } = {}, ctx) {
   // query combo per PoP per TTL window. Entries carry x-mht-fetched-at so
   // we can distinguish fresh hits from stale ones and revalidate in the
   // background via ctx.waitUntil.
-  const cacheable = isCacheable(target, m);
+  const cacheable = isCacheable(target, m, request.headers);
+  const env = ctx?.env;
   const cache = cacheable ? caches.default : null;
   const ttl = cacheable ? ttlFor(target) : null;
   if (cache) {
@@ -165,7 +173,7 @@ export async function proxyToBackend(request, { path, method } = {}, ctx) {
             /* marker is best-effort */
           }
           ctx.waitUntil(
-            fetchAndStore(request, target, m, cache).catch(() => {})
+            fetchAndStore(request, target, m, cache, env).catch(() => {})
           );
         }
         return hit;
@@ -174,7 +182,7 @@ export async function proxyToBackend(request, { path, method } = {}, ctx) {
     }
   }
 
-  return fetchAndStore(request, target, m, cache);
+  return fetchAndStore(request, target, m, cache, env);
 }
 
 // Transient upstream failures (Worker cold start, dropped connection, a 502
@@ -225,12 +233,35 @@ async function fetchUpstream(url, init, target, m) {
 // so the same bytes go to the client and into the edge cache. The stored
 // copy gets a long max-age (the stale ceiling) plus a fetch timestamp;
 // freshness is enforced by ttlFor() above, not by the browser.
-async function fetchAndStore(request, target, m, cache) {
-  const url = new URL(request.url);
+// Headers only this proxy (or the backend itself) may set. Anything a browser
+// sends under these names is dropped.
+const INTERNAL_HEADERS = [
+  "x-mht-proxy-key",
+  "x-mht-client-ip",
+  "x-mht-swr",
+  "x-admin-bootstrap",
+  "x-integration-key",
+];
 
+function upstreamHeaders(request, env) {
   const headers = new Headers(request.headers);
   headers.delete("host");
   headers.delete("content-length");
+  for (const h of INTERNAL_HEADERS) headers.delete(h);
+  // The backend only sees Cloudflare's shared egress address. With the shared
+  // secret it can trust the visitor address we forward, for rate limiting.
+  const ip = request.headers.get("cf-connecting-ip");
+  if (env?.PROXY_SHARED_SECRET && ip) {
+    headers.set("x-mht-proxy-key", env.PROXY_SHARED_SECRET);
+    headers.set("x-mht-client-ip", ip);
+  }
+  return headers;
+}
+
+async function fetchAndStore(request, target, m, cache, env) {
+  const url = new URL(request.url);
+
+  const headers = upstreamHeaders(request, env);
 
   const init = { method: m, headers, redirect: "manual" };
   if (m === "POST" || m === "PUT" || m === "PATCH") {
@@ -248,7 +279,8 @@ async function fetchAndStore(request, target, m, cache) {
     if (v) out.set(h, v);
   }
 
-  if (!cache || upstream.status !== 200) {
+  const isPrivate = /private|no-store/i.test(upstream.headers.get("cache-control") || "");
+  if (!cache || upstream.status !== 200 || isPrivate) {
     return new Response(upstream.body, {
       status: upstream.status,
       headers: out,
