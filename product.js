@@ -215,24 +215,40 @@ async function boot() {
     }
   }
 
-  /* ---- price history chart (cheapest offer's listing) ---- */
-  if (best && best.listing_id) {
-    try {
-      const hist = await api(`/listings/${best.listing_id}/price-history?days=180`);
-      const chart = priceChart(hist);
-      if (chart.count >= 2) {
-        $("#histBlock").hidden = false;
-        $("#histChart").innerHTML = chart.svg +
-          `<div class="chart-legend"><span>Low ${fmtMAD(chart.min)}</span><span>High ${fmtMAD(chart.max)}</span></div>`;
-        $("#histNote").textContent =
-          `${chart.count} price observations for the cheapest offer over the last 180 days. Other retailers' offers may have their own histories.`;
-      } else {
-        $("#histBlock").hidden = false;
-        $("#histChart").innerHTML = "";
-        $("#histNote").textContent =
-          "Not enough price history yet - this offer has fewer than two recorded observations. History builds with every scrape run.";
+  /* ---- price history chart: switchable per retailer ----
+     One history series exists per listing; the offers list already
+     carries one offer per retailer, so the picker just refetches that
+     retailer's series. Fetched series are cached for the page lifetime. */
+  const histOffers = offers.filter((o) => o.listing_id);
+  const histSel = $("#histRetailer");
+  if (histOffers.length && histSel) {
+    $("#histBlock").hidden = false;
+    histSel.innerHTML = histOffers.map((o) =>
+      `<option value="${o.listing_id}"${o === best ? " selected" : ""}>${esc(o.retailer_name || "Retailer")}</option>`).join("");
+    const histCache = new Map();   // listing_id -> points[] | null
+    const drawHist = async (listingId) => {
+      const o = histOffers.find((x) => String(x.listing_id) === String(listingId)) || {};
+      const who = o.retailer_name || "this retailer";
+      $("#histChart").innerHTML = `<div class="skeleton"></div><div class="skeleton"></div>`;
+      if (!histCache.has(listingId)) {
+        histCache.set(listingId, await api(`/listings/${listingId}/price-history?days=180`).catch(() => null));
       }
-    } catch (e) { /* history is best-effort */ }
+      const pts = histCache.get(listingId);
+      const chart = priceChart(pts || []);
+      if (chart.count >= 2) {
+        $("#histChart").innerHTML = chart.svg +
+          `<div class="chart-legend"><span>Low ${fmtMAD(chart.min, o.currency)}</span><span>High ${fmtMAD(chart.max, o.currency)}</span></div>`;
+        $("#histNote").textContent =
+          `${chart.count} price observations for ${who} over the last 180 days.`;
+      } else {
+        $("#histChart").innerHTML = "";
+        $("#histNote").textContent = pts === null
+          ? "Price history is temporarily unavailable - try again later."
+          : `Not enough price history yet for ${who} - fewer than two recorded observations. History builds with every scrape run.`;
+      }
+    };
+    histSel.addEventListener("change", () => drawHist(histSel.value));
+    drawHist(histSel.value);
   }
 
   /* ---- specs ---- */
