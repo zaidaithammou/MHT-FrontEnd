@@ -39,10 +39,11 @@
     '<span class="mht-maint-badge">Maintenance</span>' +
     "<h1>We'll be right back</h1>" +
     "<p>Moroccan Hardware Price Tracker is temporarily offline while we " +
-    "perform scheduled maintenance. Live prices, comparisons and the PC " +
-    "builder will return shortly.</p>" +
-    "<p>Sorry for the inconvenience.</p>" +
-    "<small>Please check back in a little while.</small>" +
+    "fix and maintain the backend that powers live prices, comparisons " +
+    "and the PC builder.</p>" +
+    "<p>This is a one-person project, so please bear with us — we'll get " +
+    "the servers back up as soon as possible.</p>" +
+    "<small>Thank you for your patience.</small>" +
     "</div>";
 
   const style = document.createElement("style");
