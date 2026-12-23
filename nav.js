@@ -18,18 +18,22 @@
     "background:rgba(12,8,8,.45);-webkit-backdrop-filter:blur(10px) saturate(.75);" +
     "backdrop-filter:blur(10px) saturate(.75);font-family:var(--font);" +
     "-webkit-user-select:none;user-select:none}"
-    + ".mht-maint-card{max-width:420px;text-align:center;padding:36px 28px;" +
-    "background:linear-gradient(180deg,rgba(40,30,30,.94),rgba(26,20,20,.96));" +
-    "border:1px solid rgba(232,182,76,.45);border-radius:16px;" +
-    "box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}"
+    + ".mht-maint-card{position:relative;max-width:420px;text-align:center;" +
+    "padding:36px 28px;overflow:hidden;border-radius:16px;color:var(--ink,#000103);" +
+    "background-color:var(--paper,#fffffa);" +
+    "background-image:radial-gradient(140% 90% at 85% -10%,rgba(255,0,0,.28),transparent 60%)," +
+    "radial-gradient(120% 80% at -10% 110%,rgba(252,165,165,.55),transparent 65%)," +
+    "radial-gradient(circle,var(--paper-2,#eff6ee),transparent 70%);" +
+    "border:1px solid var(--line,#1f0d0d29);" +
+    "box-shadow:0 24px 60px rgba(0,0,0,.35),var(--sh-1,0 10px 30px -14px rgba(31,13,13,.2))}"
     + ".mht-maint-badge{display:inline-block;font-size:11px;font-weight:700;" +
-    "letter-spacing:.14em;text-transform:uppercase;color:#e8b64c;" +
-    "border:1px solid rgba(232,182,76,.4);border-radius:999px;" +
-    "padding:4px 12px;margin-bottom:16px}"
+    "letter-spacing:.14em;text-transform:uppercase;color:#fff;" +
+    "background:var(--red,#ff0000);border-radius:999px;" +
+    "padding:5px 14px;margin-bottom:16px;box-shadow:0 6px 16px -6px rgba(255,0,0,.55)}"
     + ".mht-maint h1{font-family:var(--display);font-size:30px;font-weight:700;" +
-    "letter-spacing:-.02em;line-height:1.1;margin:0 0 10px;color:var(--ink,#f3ecec)}"
-    + ".mht-maint p{font-size:14px;line-height:1.6;color:var(--mut,#b8a9a9);margin:0 0 8px}"
-    + ".mht-maint small{display:block;margin-top:14px;font-size:11px;color:var(--mut,#8d7d7d)}";
+    "letter-spacing:-.02em;line-height:1.1;margin:0 0 10px;color:var(--ink,#000103)}"
+    + ".mht-maint p{font-size:14px;line-height:1.6;color:var(--ink-2,#333138);margin:0 0 8px}"
+    + ".mht-maint small{display:block;margin-top:14px;font-size:11px;color:var(--mute,#515052)}";
 
   const el = document.createElement("div");
   el.className = "mht-maint";
